@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}{{ deal.name }} - صفقة{% endblock %}
+
+{% block content %}
+<section class="deal-detail-section">
+    <div class="container">
+        <div class="deal-detail-grid animate-on-scroll">
+            <!-- Left: Image & Gallery -->
+            <div class="deal-detail-gallery">
+                <div class="main-image">
+                    <img class="deal-img" src="{{ url_for('static', filename='images/' ~ deal.image) }}" alt="{{ deal.name }}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="deal-image-placeholder large" style="display:none;">
+                        <span>{{ deal.name[:2] }}</span>
+                    </div>
+                    {% if deal.is_hot %}
+                    <span class="deal-badge hot-badge large">🔥 HOT</span>
+                    {% endif %}
+                </div>
+                <div class="image-thumbnails">
+                    <div class="thumbnail active">
+                        <div class="deal-image-placeholder small"><span>1</span></div>
+                    </div>
+                    <div class="thumbnail">
+                        <div class="deal-image-placeholder small"><span>2</span></div>
+                    </div>
+                    <div class="thumbnail">
+                        <div class="deal-image-placeholder small"><span>3</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right: Details -->
+            <div class="deal-detail-info">
+                <nav class="breadcrumb">
+                    <a href="{{ url_for('index') }}" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+                    <span>/</span>
+                    <a href="{{ url_for('categories', category=deal.category) }}">{{ deal.category }}</a>
+                    <span>/</span>
+                    <span>{{ deal.name }}</span>
+                </nav>
+                
+                <h1 class="deal-detail-title">{{ deal.name }}</h1>
+                
+                <!-- Discount Badge -->
+                <div class="discount-badge-large">
+                    <span class="discount-value">-{{ deal.discount|int }}%</span>
+                    <span class="discount-label" data-ar="خصم" data-en="OFF">خصم</span>
+                </div>
+                
+                <!-- Prices -->
+                <div class="deal-detail-prices">
+                    <div class="price-row">
+                        <span class="price-label" data-ar="السعر الأصلي:" data-en="Original Price:">السعر الأصلي:</span>
+                        <span class="price-original-large">{{ deal.original_price }} <span data-ar="د.ل" data-en="LYD">د.ل</span></span>
+                    </div>
+                    <div class="price-row highlight">
+                        <span class="price-label" data-ar="سعر الصفقة:" data-en="Deal Price:">سعر الصفقة:</span>
+                        <span class="price-deal-large">{{ deal.deal_price }} <span data-ar="د.ل" data-en="LYD">د.ل</span></span>
+                    </div>
+                    <div class="savings-tag">
+                        <span data-ar="توفير" data-en="You Save">توفير</span>
+                        <strong>{{ deal.original_price - deal.deal_price }} د.ل</strong>
+                    </div>
+                </div>
+                
+                <!-- Progress -->
+                <div class="deal-detail-progress">
+                    <div class="progress-header">
+                        <span class="progress-title" data-ar="المشتركون" data-en="Participants">المشتركون</span>
+                        <span class="progress-count-large">
+                            <span id="currentCount" class="count-animated">{{ deal.current }}</span>
+                            <span>/</span>
+                            <span>{{ deal.target }}</span>
+                        </span>
+                    </div>
+                    <div class="progress-bar large">
+                        <div class="progress-fill animated" style="width: {{ (deal.current / deal.target * 100)|int }}%"></div>
+                    </div>
+                    <div class="progress-message" id="progressMessage">
+                        {% set percent = (deal.current / deal.target * 100)|int %}
+                        {% if percent >= 80 %}
+                        <span class="message hot" data-ar="🔥 هانت.. خلاص قربنا من العدد المنشود!" data-en="🔥 Almost there! We're so close to the target!">🔥 هانت.. خلاص قربنا من العدد المنشود!</span>
+                        {% elif percent >= 50 %}
+                        <span class="message medium" data-ar="💥 زيد خوتك.. كل ما زاد العدد السعر يطيح!" data-en="💥 Invite friends! The more people, the better the price!">💥 زيد خوتك.. كل ما زاد العدد السعر يطيح!</span>
+                        {% else %}
+                        <span class="message start" data-ar="🚀 باقي شوية ونفعل الصفقة!" data-en="🚀 Just a little more and we activate the deal!">🚀 باقي شوية ونفعل الصفقة!</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Countdown -->
+                <div class="deal-detail-countdown" data-deadline="{{ deal.deadline }}">
+                    <span class="countdown-label" data-ar="ينتهي العرض خلال:" data-en="Offer ends in:">ينتهي العرض خلال:</span>
+                    <div class="countdown-boxes large">
+                        <div class="countdown-box">
+                            <span class="countdown-value days">00</span>
+                            <span class="countdown-unit" data-ar="يوم" data-en="Days">يوم</span>
+                        </div>
+                        <div class="countdown-box">
+                            <span class="countdown-value hours">00</span>
+                            <span class="countdown-unit" data-ar="ساعة" data-en="Hours">ساعة</span>
+                        </div>
+                        <div class="countdown-box">
+                            <span class="countdown-value minutes">00</span>
+                            <span class="countdown-unit" data-ar="دقيقة" data-en="Min">دقيقة</span>
+                        </div>
+                        <div class="countdown-box">
+                            <span class="countdown-value seconds">00</span>
+                            <span class="countdown-unit" data-ar="ثانية" data-en="Sec">ثانية</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Join CTA -->
+                <div class="deal-detail-actions">
+                    {% if user_joined %}
+                    <button class="btn btn-success btn-xl" disabled>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span data-ar="أنت مشترك بالفعل" data-en="You're Already Joined">أنت مشترك بالفعل</span>
+                    </button>
+                    {% else %}
+                    <button class="btn btn-gold btn-xl join-deal-btn" data-deal-id="{{ deal.id }}" onclick="joinDeal({{ deal.id }})">
+                        <span data-ar="انضم للصفقة الآن" data-en="Join Deal Now">انضم للصفقة الآن</span>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                    {% endif %}
+                    <p class="join-note" data-ar="* الدفع بعد اكتمال العدد المطلوب" data-en="* Payment after target is reached">* الدفع بعد اكتمال العدد المطلوب</p>
+                </div>
+                
+                <!-- Payment Methods -->
+                <div class="payment-methods">
+                    <span class="payment-label" data-ar="طرق الدفع المتاحة:" data-en="Available Payment Methods:">طرق الدفع المتاحة:</span>
+                    <div class="payment-icons">
+                        <div class="payment-icon" title="صدد">
+                            <span>صدد</span>
+                        </div>
+                        <div class="payment-icon" title="Visa/Mastercard">
+                            <span>💳</span>
+                        </div>
+                        <div class="payment-icon" title="Cash">
+                            <span>💵</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Product Details Tabs -->
+<section class="product-tabs-section">
+    <div class="container">
+        <div class="tabs-container animate-on-scroll">
+            <div class="tabs-header">
+                <button class="tab-btn active" data-tab="description">
+                    <span data-ar="الوصف" data-en="Description">الوصف</span>
+                </button>
+                <button class="tab-btn" data-tab="specs">
+                    <span data-ar="المواصفات" data-en="Specifications">المواصفات</span>
+                </button>
+                <button class="tab-btn" data-tab="delivery">
+                    <span data-ar="التوصيل والدفع" data-en="Delivery & Payment">التوصيل والدفع</span>
+                </button>
+            </div>
+            
+            <div class="tabs-content">
+                <div class="tab-pane active" id="description">
+                    <p>{{ deal.description }}</p>
+                    <p data-ar="هذا المنتج متوفر ضمن صفقة جماعية حصرية. عند اكتمال العدد المطلوب من المشتركين، سيتم تفعيل الصفقة وإرسال طلبات الدفع لجميع المشاركين." data-en="This product is available in an exclusive group deal. Once the required number of participants is reached, the deal will be activated and payment requests will be sent to all participants.">هذا المنتج متوفر ضمن صفقة جماعية حصرية. عند اكتمال العدد المطلوب من المشتركين، سيتم تفعيل الصفقة وإرسال طلبات الدفع لجميع المشاركين.</p>
+                </div>
+                
+                <div class="tab-pane" id="specs">
+                    {% if specs %}
+                    <table class="specs-table">
+                        <tbody>
+                            {% for key, value in specs.items() %}
+                            <tr>
+                                <td class="spec-key">{{ key }}</td>
+                                <td class="spec-value">{{ value }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p data-ar="لا توجد مواصفات متاحة" data-en="No specifications available">لا توجد مواصفات متاحة</p>
+                    {% endif %}
+                </div>
+                
+                <div class="tab-pane" id="delivery">
+                    <div class="delivery-info">
+                        <div class="info-card">
+                            <div class="info-icon">🚚</div>
+                            <div class="info-content">
+                                <h4 data-ar="التوصيل" data-en="Delivery">التوصيل</h4>
+                                <p data-ar="توصيل مجاني لجميع مناطق ليبيا. المدة: 2-7 أيام حسب المنطقة." data-en="Free delivery to all areas of Libya. Duration: 2-7 days depending on location.">توصيل مجاني لجميع مناطق ليبيا. المدة: 2-7 أيام حسب المنطقة.</p>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">💳</div>
+                            <div class="info-content">
+                                <h4 data-ar="طرق الدفع" data-en="Payment Methods">طرق الدفع</h4>
+                                <p data-ar="صدد، بطاقات الائتمان، الدفع عند الاستلام." data-en="Sadad, Credit Cards, Cash on Delivery.">صدد، بطاقات الائتمان، الدفع عند الاستلام.</p>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-icon">🔄</div>
+                            <div class="info-content">
+                                <h4 data-ar="الاسترجاع" data-en="Returns">الاسترجاع</h4>
+                                <p data-ar="يمكنك استرجاع المنتج خلال 14 يوم من الاستلام." data-en="You can return the product within 14 days of receipt.">يمكنك استرجاع المنتج خلال 14 يوم من الاستلام.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Related Deals -->
+{% if related_deals|length > 0 %}
+<section class="related-deals-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title" data-ar="صفقات مشابهة" data-en="Related Deals">صفقات مشابهة</h2>
+        </div>
+        
+        <div class="deals-grid">
+            {% for related in related_deals %}
+            <article class="deal-card animate-on-scroll" style="animation-delay: {{ loop.index0 * 0.1 }}s" data-deal-id="{{ related.id }}">
+                <div class="deal-image">
+                    <img class="deal-img" src="{{ url_for('static', filename='images/' ~ related.image) }}" alt="{{ related.name }}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="deal-image-placeholder" style="display:none;">
+                        <span>{{ related.name[:2] }}</span>
+                    </div>
+                    {% if related.is_hot %}
+                    <span class="deal-badge hot-badge">🔥</span>
+                    {% endif %}
+                    <span class="deal-discount">-{{ related.discount|int }}%</span>
+                </div>
+                <div class="deal-content">
+                    <span class="deal-category">{{ related.category }}</span>
+                    <h3 class="deal-title">{{ related.name }}</h3>
+                    <div class="deal-prices">
+                        <span class="deal-price-original">{{ related.original_price }} د.ل</span>
+                        <span class="deal-price-current">{{ related.deal_price }} د.ل</span>
+                    </div>
+                    <div class="deal-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (related.current / related.target * 100)|int }}%"></div>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('deal_detail', deal_id=related.id) }}" class="btn btn-outline deal-cta">
+                        <span data-ar="التفاصيل" data-en="Details">التفاصيل</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Tabs functionality
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const tabId = this.dataset.tab;
+        
+        // Update buttons
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Update panes
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+    });
+});
+</script>
+{% endblock %}

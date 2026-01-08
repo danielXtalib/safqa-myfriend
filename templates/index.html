@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}صفقة - منصة الشراء الجماعي{% endblock %}
+
+{% block intro_splash %}
+<!-- Intro Video Splash -->
+<div class="intro-splash" id="introSplash">
+    <div class="intro-video-container">
+        <video id="introVideo" muted playsinline autoplay preload="auto">
+            <source src="{{ url_for('static', filename='media/intro.mp4') }}?v=20260108" type="video/mp4">
+        </video>
+        <div class="intro-fallback"></div>
+    </div>
+    <div class="intro-overlay">
+        <p class="intro-text" id="introText"></p>
+    </div>
+    <button class="intro-play-btn" id="introPlayBtn" type="button">
+        <span data-ar="تشغيل" data-en="Play">تشغيل</span>
+        <span style="font-family: var(--font-en);">▶</span>
+    </button>
+    <button class="skip-intro" onclick="skipIntro()" data-ar="تخطي" data-en="Skip">تخطي</button>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-container">
+        <div class="hero-content animate-on-scroll">
+            <h1 class="hero-title">
+                <span class="hero-line" data-ar="أهلاً بك في" data-en="Welcome to">أهلاً بك في</span>
+                <span class="hero-brand">صفقة</span>
+            </h1>
+            <p class="hero-subtitle" data-ar="منصة الشراء الجماعي الأولى في ليبيا - وفّر أكثر كلما زاد العدد!" data-en="Libya's first group buying platform - Save more as more people join!">منصة الشراء الجماعي الأولى في ليبيا - وفّر أكثر كلما زاد العدد!</p>
+            <div class="hero-actions">
+                <a href="#hot-deals" class="btn btn-primary btn-lg">
+                    <span data-ar="🔥 اكتشف الصفقات" data-en="🔥 Discover Deals">🔥 اكتشف الصفقات</span>
+                </a>
+                <a href="#how-it-works" class="btn btn-secondary btn-lg">
+                    <span data-ar="كيف تعمل؟" data-en="How it works?">كيف تعمل؟</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card animate-on-scroll">
+                <div class="stat-icon">👥</div>
+                <div class="stat-number" data-count="{{ stats.total_users + 2847 }}">0</div>
+                <div class="stat-label" data-ar="مستخدم نشط" data-en="Active Users">مستخدم نشط</div>
+            </div>
+            <div class="stat-card animate-on-scroll" style="animation-delay: 0.1s">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-number" data-count="{{ stats.active_deals }}">0</div>
+                <div class="stat-label" data-ar="صفقة نشطة" data-en="Active Deals">صفقة نشطة</div>
+            </div>
+            <div class="stat-card animate-on-scroll" style="animation-delay: 0.2s">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number" data-count="{{ stats.completed_deals + 156 }}">0</div>
+                <div class="stat-label" data-ar="صفقة ناجحة" data-en="Completed Deals">صفقة ناجحة</div>
+            </div>
+            <div class="stat-card animate-on-scroll" style="animation-delay: 0.3s">
+                <div class="stat-icon">💰</div>
+                <div class="stat-number" data-count="{{ stats.total_savings }}" data-suffix=" د.ل">0</div>
+                <div class="stat-label" data-ar="وفّرها عملاؤنا" data-en="Saved by customers">وفّرها عملاؤنا</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Hot Deals Section -->
+<section class="hot-deals-section" id="hot-deals">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title">
+                <span class="fire-icon">🔥</span>
+                <span data-ar="العروض الساخنة" data-en="Hot Deals">العروض الساخنة</span>
+            </h2>
+            <a href="{{ url_for('hot_deals') }}" class="section-link">
+                <span data-ar="عرض الكل" data-en="View All">عرض الكل</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </a>
+        </div>
+        
+        <div class="deals-grid">
+            {% for deal in hot_deals %}
+            <article class="deal-card hot-deal animate-on-scroll" data-anim-delay="{{ loop.index0 * 0.1 }}" data-deal-id="{{ deal.id }}">
+                <div class="deal-image">
+                    <img class="deal-img" src="{{ url_for('static', filename='images/' ~ deal.image) }}" alt="{{ deal.name }}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="deal-image-placeholder" style="display:none;">
+                        <span>{{ deal.name[:2] }}</span>
+                    </div>
+                    <span class="deal-badge hot-badge">🔥 HOT</span>
+                    <span class="deal-discount">-{{ deal.discount|int }}%</span>
+                </div>
+                <div class="deal-content">
+                    <span class="deal-category">{{ deal.category }}</span>
+                    <h3 class="deal-title">{{ deal.name }}</h3>
+                    <div class="deal-prices">
+                        <span class="deal-price-original">{{ deal.original_price }} د.ل</span>
+                        <span class="deal-price-current">{{ deal.deal_price }} د.ل</span>
+                    </div>
+                    <div class="deal-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" data-progress="{{ (deal.current / deal.target * 100)|int }}"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>{{ deal.current }}/{{ deal.target }}</span>
+                            <span class="progress-percent">{{ (deal.current / deal.target * 100)|int }}%</span>
+                        </div>
+                    </div>
+                    <div class="deal-countdown" data-deadline="{{ deal.deadline }}">
+                        <span class="countdown-label" data-ar="ينتهي خلال:" data-en="Ends in:">ينتهي خلال:</span>
+                        <span class="countdown-timer"></span>
+                    </div>
+                    <a href="{{ url_for('deal_detail', deal_id=deal.id) }}" class="btn btn-primary deal-cta">
+                        <span data-ar="انضم للصفقة" data-en="Join Deal">انضم للصفقة</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="categories-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title" data-ar="تصفح حسب الفئة" data-en="Browse by Category">تصفح حسب الفئة</h2>
+        </div>
+        
+        <div class="categories-grid">
+            {% for cat in categories_with_counts %}
+            <a href="{{ url_for('categories', category=cat.category) }}" class="category-card animate-on-scroll" data-anim-delay="{{ loop.index0 * 0.1 }}">
+                <div class="category-icon">
+                    {% if cat.category == 'إلكترونيات' %}📱
+                    {% elif cat.category == 'أجهزة منزلية' %}🏠
+                    {% elif cat.category == 'أثاث' %}🛋️
+                    {% elif cat.category == 'رياضة' %}⚽
+                    {% elif cat.category == 'أزياء' %}👔
+                    {% else %}📦{% endif %}
+                </div>
+                <h3 class="category-name">{{ cat.category }}</h3>
+                <span class="category-count">{{ cat.count }} <span data-ar="صفقة" data-en="deals">صفقة</span></span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Discover Deals Section -->
+<section class="discover-section" id="discover">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title" data-ar="اكتشف المزيد" data-en="Discover More">اكتشف المزيد</h2>
+        </div>
+        
+        <!-- Filter Bar -->
+        <div class="filter-bar animate-on-scroll">
+            <div class="search-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" placeholder="ابحث عن صفقة..." data-placeholder-ar="ابحث عن صفقة..." data-placeholder-en="Search deals...">
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-category="" data-ar="الكل" data-en="All">الكل</button>
+                {% for cat in categories %}
+                <button class="filter-btn" data-category="{{ cat }}" data-ar="{{ cat }}" data-en="{{ cat }}">{{ cat }}</button>
+                {% endfor %}
+            </div>
+            <div class="sort-dropdown">
+                <select id="sortSelect">
+                    <option value="newest" data-ar="الأحدث" data-en="Newest">الأحدث</option>
+                    <option value="ending_soon" data-ar="ينتهي قريباً" data-en="Ending Soon">ينتهي قريباً</option>
+                    <option value="highest_discount" data-ar="أعلى خصم" data-en="Highest Discount">أعلى خصم</option>
+                    <option value="most_joined" data-ar="الأكثر انضماماً" data-en="Most Joined">الأكثر انضماماً</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="deals-grid" id="dealsGrid">
+            {% for deal in all_deals %}
+            <article class="deal-card animate-on-scroll" data-anim-delay="{{ loop.index0 * 0.05 }}" data-deal-id="{{ deal.id }}" data-category="{{ deal.category }}">
+                <div class="deal-image">
+                    <img class="deal-img" src="{{ url_for('static', filename='images/' ~ deal.image) }}" alt="{{ deal.name }}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="deal-image-placeholder" style="display:none;">
+                        <span>{{ deal.name[:2] }}</span>
+                    </div>
+                    {% if deal.is_hot %}
+                    <span class="deal-badge hot-badge">🔥</span>
+                    {% endif %}
+                    <span class="deal-discount">-{{ deal.discount|int }}%</span>
+                </div>
+                <div class="deal-content">
+                    <span class="deal-category">{{ deal.category }}</span>
+                    <h3 class="deal-title">{{ deal.name }}</h3>
+                    <div class="deal-prices">
+                        <span class="deal-price-original">{{ deal.original_price }} د.ل</span>
+                        <span class="deal-price-current">{{ deal.deal_price }} د.ل</span>
+                    </div>
+                    <div class="deal-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" data-progress="{{ (deal.current / deal.target * 100)|int }}"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>{{ deal.current }}/{{ deal.target }}</span>
+                            <span class="progress-percent">{{ (deal.current / deal.target * 100)|int }}%</span>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('deal_detail', deal_id=deal.id) }}" class="btn btn-outline deal-cta">
+                        <span data-ar="التفاصيل" data-en="Details">التفاصيل</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        
+        <div class="section-footer animate-on-scroll">
+            <a href="{{ url_for('categories') }}" class="btn btn-primary btn-lg">
+                <span data-ar="عرض جميع الصفقات" data-en="View All Deals">عرض جميع الصفقات</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works-section" id="how-it-works">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title" data-ar="كيف تعمل صفقة؟" data-en="How SAFQA Works?">كيف تعمل صفقة؟</h2>
+            <p class="section-subtitle" data-ar="ثلاث خطوات بسيطة للحصول على أفضل الأسعار" data-en="Three simple steps to get the best prices">ثلاث خطوات بسيطة للحصول على أفضل الأسعار</p>
+        </div>
+        
+        <div class="steps-grid">
+            <div class="step-card animate-on-scroll">
+                <div class="step-number">1</div>
+                <div class="step-icon">🔍</div>
+                <h3 class="step-title" data-ar="اختر صفقتك" data-en="Choose Your Deal">اختر صفقتك</h3>
+                <p class="step-desc" data-ar="تصفح العروض المتاحة واختر المنتج الذي تريده" data-en="Browse available deals and choose the product you want">تصفح العروض المتاحة واختر المنتج الذي تريده</p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-card animate-on-scroll" style="animation-delay: 0.2s">
+                <div class="step-number">2</div>
+                <div class="step-icon">✋</div>
+                <h3 class="step-title" data-ar="انضم للمجموعة" data-en="Join the Group">انضم للمجموعة</h3>
+                <p class="step-desc" data-ar="سجّل وانضم للصفقة مع الآخرين لتفعيل السعر الجماعي" data-en="Register and join the deal with others to activate group pricing">سجّل وانضم للصفقة مع الآخرين لتفعيل السعر الجماعي</p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-card animate-on-scroll" style="animation-delay: 0.4s">
+                <div class="step-number">3</div>
+                <div class="step-icon">🎉</div>
+                <h3 class="step-title" data-ar="وفّر واستلم" data-en="Save & Receive">وفّر واستلم</h3>
+                <p class="step-desc" data-ar="عند اكتمال العدد، ادفع السعر المخفض واستلم منتجك" data-en="Once the target is reached, pay the discounted price and receive your product">عند اكتمال العدد، ادفع السعر المخفض واستلم منتجك</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Trust Section -->
+<section class="trust-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title" data-ar="لماذا صفقة؟" data-en="Why SAFQA?">لماذا صفقة؟</h2>
+        </div>
+        
+        <div class="trust-grid">
+            <div class="trust-card animate-on-scroll">
+                <div class="trust-icon">🔒</div>
+                <h3 data-ar="دفع آمن" data-en="Secure Payment">دفع آمن</h3>
+                <p data-ar="معاملات مشفرة ومحمية بأعلى معايير الأمان" data-en="Encrypted transactions protected by highest security standards">معاملات مشفرة ومحمية بأعلى معايير الأمان</p>
+            </div>
+            <div class="trust-card animate-on-scroll" style="animation-delay: 0.1s">
+                <div class="trust-icon">🚚</div>
+                <h3 data-ar="توصيل مجاني" data-en="Free Delivery">توصيل مجاني</h3>
+                <p data-ar="توصيل مجاني لجميع المناطق في ليبيا" data-en="Free delivery to all areas in Libya">توصيل مجاني لجميع المناطق في ليبيا</p>
+            </div>
+            <div class="trust-card animate-on-scroll" style="animation-delay: 0.2s">
+                <div class="trust-icon">✅</div>
+                <h3 data-ar="منتجات أصلية" data-en="Original Products">منتجات أصلية</h3>
+                <p data-ar="جميع المنتجات أصلية 100% مع ضمان رسمي" data-en="All products are 100% original with official warranty">جميع المنتجات أصلية 100% مع ضمان رسمي</p>
+            </div>
+            <div class="trust-card animate-on-scroll" style="animation-delay: 0.3s">
+                <div class="trust-icon">💬</div>
+                <h3 data-ar="دعم 24/7" data-en="24/7 Support">دعم 24/7</h3>
+                <p data-ar="فريق دعم متاح على مدار الساعة لمساعدتك" data-en="Support team available 24/7 to help you">فريق دعم متاح على مدار الساعة لمساعدتك</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section animate-on-scroll">
+    <div class="container">
+        <div class="cta-content">
+            <h2 class="cta-title" data-ar="ابدأ التوفير اليوم!" data-en="Start Saving Today!">ابدأ التوفير اليوم!</h2>
+            <p class="cta-text" data-ar="انضم لآلاف العملاء الذين يوفرون مع كل صفقة" data-en="Join thousands of customers who save with every deal">انضم لآلاف العملاء الذين يوفرون مع كل صفقة</p>
+            <div class="cta-actions">
+                {% if not current_user %}
+                <a href="{{ url_for('register') }}" class="btn btn-gold btn-lg">
+                    <span data-ar="أنشئ حسابك مجاناً" data-en="Create Free Account">أنشئ حسابك مجاناً</span>
+                </a>
+                {% else %}
+                <a href="{{ url_for('hot_deals') }}" class="btn btn-gold btn-lg">
+                    <span data-ar="اكتشف الصفقات" data-en="Discover Deals">اكتشف الصفقات</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

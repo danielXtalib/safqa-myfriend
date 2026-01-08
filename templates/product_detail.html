@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - صفقة{% endblock %}
+
+{% block content %}
+<section class="product-detail-section">
+    <div class="container">
+        <div class="product-detail-grid animate-on-scroll">
+            <!-- Left: Image & Gallery -->
+            <div class="product-gallery">
+                <div class="main-image">
+                    <img class="deal-img" src="{{ url_for('static', filename='images/' ~ product.image) }}" alt="{{ product.name }}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="deal-image-placeholder large" style="display:none;">
+                        <span>{{ product.name[:2] }}</span>
+                    </div>
+                    {% if product.is_hot %}
+                    <span class="deal-badge hot-badge large">🔥 HOT</span>
+                    {% endif %}
+                </div>
+                <div class="image-thumbnails">
+                    <div class="thumbnail active">
+                        <div class="deal-image-placeholder small"><span>1</span></div>
+                    </div>
+                    <div class="thumbnail">
+                        <div class="deal-image-placeholder small"><span>2</span></div>
+                    </div>
+                    <div class="thumbnail">
+                        <div class="deal-image-placeholder small"><span>3</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right: Details -->
+            <div class="product-info">
+                <nav class="breadcrumb">
+                    <a href="{{ url_for('index') }}" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+                    <span>/</span>
+                    <a href="{{ url_for('categories', category=product.category) }}">{{ product.category }}</a>
+                    <span>/</span>
+                    <span>{{ product.name }}</span>
+                </nav>
+                
+                <span class="product-category-tag">{{ product.category }}</span>
+                <h1 class="product-title">{{ product.name }}</h1>
+                
+                <p class="product-description">{{ product.description }}</p>
+                
+                {% if campaign %}
+                <!-- Active Campaign -->
+                <div class="product-deal-card">
+                    <div class="deal-card-header">
+                        <span class="deal-active-badge" data-ar="🔥 صفقة نشطة" data-en="🔥 Active Deal">🔥 صفقة نشطة</span>
+                        <span class="deal-discount-badge">-{{ campaign.discount|int }}%</span>
+                    </div>
+                    
+                    <div class="deal-card-prices">
+                        <div class="price-row">
+                            <span class="price-label" data-ar="السعر العادي:" data-en="Regular Price:">السعر العادي:</span>
+                            <span class="price-original">{{ product.original_price }} د.ل</span>
+                        </div>
+                        <div class="price-row highlight">
+                            <span class="price-label" data-ar="سعر الصفقة:" data-en="Deal Price:">سعر الصفقة:</span>
+                            <span class="price-deal">{{ product.deal_price }} د.ل</span>
+                        </div>
+                    </div>
+                    
+                    <div class="deal-card-progress">
+                        <div class="progress-info">
+                            <span>{{ campaign.current }}/{{ campaign.target }} <span data-ar="مشترك" data-en="joined">مشترك</span></span>
+                            <span>{{ (campaign.current / campaign.target * 100)|int }}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (campaign.current / campaign.target * 100)|int }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <a href="{{ url_for('deal_detail', deal_id=campaign.id) }}" class="btn btn-gold btn-lg">
+                        <span data-ar="انضم للصفقة" data-en="Join Deal">انضم للصفقة</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </a>
+                </div>
+                {% else %}
+                <!-- No Active Campaign -->
+                <div class="product-no-deal">
+                    <div class="no-deal-prices">
+                        <span class="price-label" data-ar="السعر:" data-en="Price:">السعر:</span>
+                        <span class="price-regular">{{ product.original_price }} د.ل</span>
+                    </div>
+                    <p class="no-deal-text" data-ar="لا توجد صفقة نشطة حالياً لهذا المنتج. تابعنا للإشعارات." data-en="No active deal for this product currently. Follow us for notifications.">لا توجد صفقة نشطة حالياً لهذا المنتج. تابعنا للإشعارات.</p>
+                </div>
+                {% endif %}
+                
+                <!-- Payment Methods -->
+                <div class="payment-methods">
+                    <span class="payment-label" data-ar="طرق الدفع:" data-en="Payment Methods:">طرق الدفع:</span>
+                    <div class="payment-icons">
+                        <div class="payment-icon" title="صدد"><span>صدد</span></div>
+                        <div class="payment-icon" title="Card"><span>💳</span></div>
+                        <div class="payment-icon" title="Cash"><span>💵</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Product Specs -->
+<section class="product-specs-section">
+    <div class="container">
+        <div class="specs-container animate-on-scroll">
+            <h2 class="section-title" data-ar="المواصفات" data-en="Specifications">المواصفات</h2>
+            
+            {% if specs %}
+            <div class="specs-grid">
+                {% for key, value in specs.items() %}
+                <div class="spec-item">
+                    <span class="spec-key">{{ key }}</span>
+                    <span class="spec-value">{{ value }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="no-specs" data-ar="لا توجد مواصفات متاحة" data-en="No specifications available">لا توجد مواصفات متاحة</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Related Products -->
+{% if related_products|length > 0 %}
+<section class="related-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title" data-ar="منتجات مشابهة" data-en="Related Products">منتجات مشابهة</h2>
+        </div>
+        
+        <div class="products-grid">
+            {% for related in related_products %}
+            <article class="product-card animate-on-scroll" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                <div class="product-image">
+                    <img class="deal-img" src="{{ url_for('static', filename='images/' ~ related.image) }}" alt="{{ related.name }}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="deal-image-placeholder" style="display:none;">
+                        <span>{{ related.name[:2] }}</span>
+                    </div>
+                    {% if related.discount %}
+                    <span class="deal-discount">-{{ related.discount|int }}%</span>
+                    {% endif %}
+                </div>
+                <div class="product-content">
+                    <span class="product-category">{{ related.category }}</span>
+                    <h3 class="product-name">{{ related.name }}</h3>
+                    <div class="product-prices">
+                        <span class="price-original">{{ related.original_price }} د.ل</span>
+                        <span class="price-deal">{{ related.deal_price }} د.ل</span>
+                    </div>
+                    <a href="{{ url_for('product_detail', product_id=related.id) }}" class="btn btn-outline">
+                        <span data-ar="التفاصيل" data-en="Details">التفاصيل</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

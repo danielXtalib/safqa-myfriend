@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صفقة SAFQA - الشراء الجماعي</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body dir="rtl">
+    <!-- Animated Aurora Background -->
+    <div class="aurora-bg">
+        <div class="aurora-blob aurora-blob-1"></div>
+        <div class="aurora-blob aurora-blob-2"></div>
+        <div class="aurora-blob aurora-blob-3"></div>
+        <div class="aurora-blob aurora-blob-4"></div>
+    </div>
+    <div class="noise-overlay"></div>
+
+    <!-- Intro/Splash Overlay -->
+    <div class="intro-overlay" id="intro-overlay">
+        <div class="intro-video-container">
+            <div class="intro-video-placeholder">
+                <!-- Video placeholder - replace with actual video -->
+                <video muted playsinline>
+                    <source src="{{ url_for('static', filename='media/intro.mp4') }}" type="video/mp4">
+                </video>
+            </div>
+            <!-- Text overlay - ALWAYS LTR FROM LEFT -->
+            <div class="intro-text-overlay">
+                <div class="intro-text-line">this place about to <span class="highlight">blow</span></div>
+                <div class="intro-text-line">let the <span class="highlight">crazy</span> out</div>
+                <div class="intro-text-line">and lets make the <span class="highlight">deals</span></div>
+            </div>
+        </div>
+        <button class="intro-skip-btn">تخطي ←</button>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-inner">
+            <div class="nav-left">
+                <a href="#" class="nav-link" data-page="home" onclick="event.preventDefault(); navigate('home')">الرئيسية</a>
+                <a href="#" class="nav-link" data-page="hot-deals" onclick="event.preventDefault(); navigate('hot-deals')">صفقات ملتهبة</a>
+                <a href="#" class="nav-link" data-page="categories" onclick="event.preventDefault(); navigate('categories')">التصنيفات</a>
+            </div>
+            
+            <div class="nav-logo">
+                <a href="#" onclick="event.preventDefault(); navigate('home')">
+                    <div class="logo-placeholder">
+                        <span class="logo-text">صفقة</span>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="nav-right">
+                <a href="#" class="nav-link" data-page="my-deals" onclick="event.preventDefault(); navigate('my-deals')">صفقاتي</a>
+                <a href="#" class="nav-link" data-page="support" onclick="event.preventDefault(); navigate('support')">الدعم</a>
+                <a href="#" class="nav-link" data-page="about" onclick="event.preventDefault(); navigate('about')">من نحن</a>
+                
+                <div class="lang-toggle">
+                    <button class="lang-btn active" data-lang="ar">ع</button>
+                    <button class="lang-btn" data-lang="en">EN</button>
+                </div>
+                
+                <!-- Auth buttons (will be replaced by JS if logged in) -->
+                <button class="nav-auth-btn login" onclick="showAuthModal('login')">دخول</button>
+                <button class="nav-auth-btn register" onclick="showAuthModal('register')">إنشاء حساب</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="main-container" id="main-content">
+        <!-- Content rendered by JavaScript -->
+        <div style="text-align: center; padding: 100px 0;">
+            <div class="loading-spinner"></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-logo">صفقة</div>
+                    <p class="footer-desc">منصة صفقة للشراء الجماعي - وفر أكثر مع كل صفقة! كل ما زاد العدد، قل السعر.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>روابط سريعة</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" onclick="event.preventDefault(); navigate('home')">الرئيسية</a></li>
+                        <li><a href="#" onclick="event.preventDefault(); navigate('hot-deals')">صفقات ملتهبة</a></li>
+                        <li><a href="#" onclick="event.preventDefault(); navigate('categories')">التصنيفات</a></li>
+                        <li><a href="#" onclick="event.preventDefault(); navigate('about')">من نحن</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>خدمة العملاء</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" onclick="event.preventDefault(); navigate('support')">مركز الدعم</a></li>
+                        <li><a href="#" onclick="event.preventDefault(); navigate('support')">الأسئلة الشائعة</a></li>
+                        <li><a href="#" onclick="event.preventDefault(); navigate('support')">تواصل معنا</a></li>
+                        <li><a href="#" onclick="event.preventDefault(); navigate('my-deals')">تتبع طلبك</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>قانوني</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">سياسة الخصوصية</a></li>
+                        <li><a href="#">شروط الخدمة</a></li>
+                        <li><a href="#">سياسة الاسترجاع</a></li>
+                        <li><a href="#">الضمان</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 صفقة. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-content auth-modal">
+            <button class="modal-close" onclick="hideAuthModal()">✕</button>
+            <div class="auth-modal-inner">
+                <!-- Visual Side -->
+                <div class="auth-visual">
+                    <div class="auth-visual-icon">🎯</div>
+                    <h2 class="auth-visual-title">انضم لمجتمع صفقة</h2>
+                    <ul class="auth-visual-features">
+                        <li>وفر حتى 40% على مشترياتك</li>
+                        <li>انضم لصفقات جماعية حصرية</li>
+                        <li>استلم منتجك بأمان وسرعة</li>
+                        <li>ضمان استرداد الأموال</li>
+                    </ul>
+                </div>
+                
+                <!-- Forms Side -->
+                <div class="auth-forms">
+                    <div class="auth-tabs">
+                        <button class="auth-tab active" data-tab="login">تسجيل الدخول</button>
+                        <button class="auth-tab" data-tab="register">إنشاء حساب</button>
+                    </div>
+                    
+                    <!-- Login Form -->
+                    <form class="auth-form active" id="login-form">
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" name="email" required placeholder="example@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>كلمة المرور</label>
+                            <input type="password" name="password" required placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="auth-submit">تسجيل الدخول</button>
+                    </form>
+                    
+                    <!-- Register Form -->
+                    <form class="auth-form" id="register-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الاسم الأول</label>
+                                <input type="text" name="first_name" required placeholder="محمد">
+                            </div>
+                            <div class="form-group">
+                                <label>اسم العائلة</label>
+                                <input type="text" name="last_name" required placeholder="أحمد">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" name="email" required placeholder="example@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الهاتف (ليبي)</label>
+                            <input type="tel" name="phone" required placeholder="0912345678" pattern="09[0-9]{8}" dir="ltr">
+                        </div>
+                        <div class="form-group">
+                            <label>كلمة المرور</label>
+                            <input type="password" name="password" required placeholder="8 أحرف على الأقل (حروف + أرقام)">
+                        </div>
+                        <button type="submit" class="auth-submit">إنشاء حساب</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deal Modal -->
+    <div class="modal-overlay" id="deal-modal">
+        <div class="modal-content deal-modal-content">
+            <!-- Content injected by JS -->
+        </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div class="success-overlay" id="success-overlay">
+        <canvas id="confetti-canvas"></canvas>
+        <div class="success-icon">🤝</div>
+        <h2 class="success-title">تم التسجيل بنجاح! 🎉</h2>
+        <p class="success-message">أنت الآن جزء من هذه الصفقة الرائعة</p>
+        <button class="success-btn" onclick="hideSuccessOverlay()">استكشف باقي الصفقات</button>
+    </div>
+
+    <!-- Login Required Prompt -->
+    <div class="login-prompt" id="login-prompt">
+        <button class="login-prompt-close">✕</button>
+        <div class="login-prompt-icon">🔐</div>
+        <h2>سجل دخولك أولاً</h2>
+        <p>للانضمام للصفقات والاستفادة من العروض، يرجى تسجيل الدخول أو إنشاء حساب جديد</p>
+        <button class="login-prompt-btn">تسجيل الدخول</button>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget">
+        <button class="chat-btn" onclick="toggleChat()">💬</button>
+        <div class="chat-window">
+            <div class="chat-header">
+                <span>المحادثة المباشرة</span>
+                <button onclick="toggleChat()" style="background: none; border: none; color: inherit; font-size: 18px; cursor: pointer;">✕</button>
+            </div>
+            <div class="chat-messages">
+                <div class="chat-message bot">مرحباً! كيف يمكنني مساعدتك؟</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" placeholder="اكتب رسالتك...">
+                <button>إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}صفقة - SAFQA{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20260108">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Animated Aurora Background -->
+    <div class="aurora-bg">
+        <div class="aurora-blob aurora-blob-1"></div>
+        <div class="aurora-blob aurora-blob-2"></div>
+        <div class="aurora-blob aurora-blob-3"></div>
+        <div class="aurora-blob aurora-blob-4"></div>
+        <div class="noise-overlay"></div>
+    </div>
+
+    <!-- Intro Splash Screen (only on home) -->
+    {% block intro_splash %}{% endblock %}
+
+    <!-- Login Required Modal -->
+    <div class="modal-overlay" id="loginRequiredModal">
+        <div class="modal-container login-modal">
+            <button class="modal-close" onclick="closeLoginModal()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <div class="login-modal-content">
+                <div class="login-modal-icon">
+                    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="url(#loginGradient)" stroke-width="1.5">
+                        <defs>
+                            <linearGradient id="loginGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00E5FF"/>
+                                <stop offset="100%" style="stop-color:#18F0C8"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                        <polyline points="10 17 15 12 10 7"></polyline>
+                        <line x1="15" y1="12" x2="3" y2="12"></line>
+                    </svg>
+                </div>
+                <h3 class="login-modal-title" data-ar="سجّل دخولك للمتابعة" data-en="Login to Continue">سجّل دخولك للمتابعة</h3>
+                <p class="login-modal-text" data-ar="للانضمام للصفقات والاستفادة من العروض الحصرية، يجب عليك تسجيل الدخول أولاً" data-en="To join deals and benefit from exclusive offers, you need to login first">للانضمام للصفقات والاستفادة من العروض الحصرية، يجب عليك تسجيل الدخول أولاً</p>
+                <div class="login-modal-actions">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                        <span data-ar="تسجيل الدخول" data-en="Login">تسجيل الدخول</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <polyline points="10 17 15 12 10 7"></polyline>
+                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                        </svg>
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-secondary btn-lg">
+                        <span data-ar="إنشاء حساب جديد" data-en="Create Account">إنشاء حساب جديد</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-content">
+            <div class="handshake-animation">
+                <svg class="handshake-svg" viewBox="0 0 200 200" width="150" height="150">
+                    <defs>
+                        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#F5C542"/>
+                            <stop offset="100%" style="stop-color:#FFE082"/>
+                        </linearGradient>
+                    </defs>
+                    <g class="handshake-left" fill="none" stroke="url(#goldGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M30,100 Q50,80 70,90 L90,100 Q100,105 95,115 L85,130"/>
+                        <path d="M25,110 L35,100"/>
+                        <path d="M20,120 L30,110"/>
+                    </g>
+                    <g class="handshake-right" fill="none" stroke="url(#goldGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M170,100 Q150,80 130,90 L110,100 Q100,105 105,115 L115,130"/>
+                        <path d="M175,110 L165,100"/>
+                        <path d="M180,120 L170,110"/>
+                    </g>
+                    <circle class="success-circle" cx="100" cy="100" r="70" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
+                </svg>
+            </div>
+            <div class="confetti-container" id="confettiContainer"></div>
+            <h2 class="success-title" data-ar="تم التسجيل بنجاح!" data-en="Successfully Joined!">تم التسجيل بنجاح!</h2>
+            <p class="success-text" id="successProductName"></p>
+            <div class="success-actions">
+                <a href="{{ url_for('my_deals') }}" class="btn btn-gold">
+                    <span data-ar="صفقاتي" data-en="My Deals">صفقاتي</span>
+                </a>
+                <button class="btn btn-secondary" onclick="closeSuccessOverlay()">
+                    <span data-ar="استكشف باقي الصفقات" data-en="Explore More Deals">استكشف باقي الصفقات</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <!-- Left side (or right in RTL) -->
+            <div class="navbar-section navbar-start">
+                <a href="{{ url_for('hot_deals') }}" class="nav-link" data-ar="🔥 العروض" data-en="🔥 Hot Deals">🔥 العروض</a>
+                <a href="{{ url_for('categories') }}" class="nav-link" data-ar="الفئات" data-en="Categories">الفئات</a>
+                <a href="{{ url_for('support') }}" class="nav-link" data-ar="الدعم" data-en="Support">الدعم</a>
+            </div>
+
+            <!-- Center - Logo slot -->
+            <div class="navbar-section navbar-center">
+                <a href="{{ url_for('index') }}" class="navbar-logo">
+                    <div class="logo-placeholder">
+                        <img
+                            class="logo-img"
+                            src="{{ url_for('static', filename='images/logo.png') }}?v=20260108"
+                            alt="SAFQA Logo"
+                            data-fallback="{{ url_for('static', filename='images/logo.svg') }}?v=20260108"
+                            onerror="if(!this.dataset.tried){this.dataset.tried='1'; this.src=this.dataset.fallback; return;} this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                        >
+                        <div class="logo-text-fallback" style="display:none;">
+                        <span class="logo-text">صفقة</span>
+                        <span class="logo-subtext">SAFQA</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Right side (or left in RTL) -->
+            <div class="navbar-section navbar-end">
+                <!-- Language Toggle -->
+                <button class="lang-toggle" id="langToggle" onclick="toggleLanguage()">
+                    <span class="lang-option" data-lang="ar">عربي</span>
+                    <span class="lang-divider">/</span>
+                    <span class="lang-option" data-lang="en">EN</span>
+                </button>
+
+                {% if current_user %}
+                {% if current_user.is_admin %}
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-link nav-admin" style="color: var(--gold);">
+                    <span data-ar="لوحة التحكم" data-en="Admin">🎛️ لوحة التحكم</span>
+                </a>
+                {% endif %}
+                <a href="{{ url_for('notifications') }}" class="nav-link nav-notifications" style="position: relative;">
+                    🔔
+                    {% if unread_notifications > 0 %}
+                    <span class="notif-badge">{{ unread_notifications }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('my_deals') }}" class="nav-link nav-user">
+                    <span class="user-avatar">{{ current_user.first_name[0] }}</span>
+                    <span class="user-name" data-ar="صفقاتي" data-en="My Deals">صفقاتي</span>
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm" data-ar="خروج" data-en="Logout">خروج</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm" data-ar="دخول" data-en="Login">دخول</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm" data-ar="تسجيل" data-en="Register">تسجيل</a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile menu button -->
+            <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="{{ url_for('index') }}" class="mobile-nav-link" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+            <a href="{{ url_for('hot_deals') }}" class="mobile-nav-link" data-ar="🔥 العروض الساخنة" data-en="🔥 Hot Deals">🔥 العروض الساخنة</a>
+            <a href="{{ url_for('categories') }}" class="mobile-nav-link" data-ar="الفئات" data-en="Categories">الفئات</a>
+            <a href="{{ url_for('support') }}" class="mobile-nav-link" data-ar="الدعم" data-en="Support">الدعم</a>
+            <a href="{{ url_for('about') }}" class="mobile-nav-link" data-ar="عن صفقة" data-en="About">عن صفقة</a>
+            <div class="mobile-menu-divider"></div>
+            {% if current_user %}
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('admin_dashboard') }}" class="mobile-nav-link" style="color: var(--gold);" data-ar="🎛️ لوحة التحكم" data-en="🎛️ Admin">🎛️ لوحة التحكم</a>
+            {% endif %}
+            <a href="{{ url_for('my_deals') }}" class="mobile-nav-link" data-ar="صفقاتي" data-en="My Deals">صفقاتي</a>
+            <a href="{{ url_for('logout') }}" class="mobile-nav-link" data-ar="تسجيل الخروج" data-en="Logout">تسجيل الخروج</a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="mobile-nav-link" data-ar="تسجيل الدخول" data-en="Login">تسجيل الدخول</a>
+            <a href="{{ url_for('register') }}" class="mobile-nav-link" data-ar="إنشاء حساب" data-en="Register">إنشاء حساب</a>
+            {% endif %}
+            <div class="mobile-menu-divider"></div>
+            <button class="lang-toggle mobile-lang" onclick="toggleLanguage()">
+                <span class="lang-option" data-lang="ar">عربي</span>
+                <span class="lang-divider">/</span>
+                <span class="lang-option" data-lang="en">EN</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+                <span>{{ message }}</span>
+                <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <span class="logo-text">صفقة</span>
+                        <span class="logo-subtext">SAFQA</span>
+                    </div>
+                    <p class="footer-desc" data-ar="منصة الشراء الجماعي الأولى في ليبيا. وفّر أكثر مع كل صفقة!" data-en="Libya's first group buying platform. Save more with every deal!">منصة الشراء الجماعي الأولى في ليبيا. وفّر أكثر مع كل صفقة!</p>
+                </div>
+                <div class="footer-section">
+                    <h4 data-ar="روابط سريعة" data-en="Quick Links">روابط سريعة</h4>
+                    <ul>
+                        <li><a href="{{ url_for('index') }}" data-ar="الرئيسية" data-en="Home">الرئيسية</a></li>
+                        <li><a href="{{ url_for('hot_deals') }}" data-ar="العروض الساخنة" data-en="Hot Deals">العروض الساخنة</a></li>
+                        <li><a href="{{ url_for('categories') }}" data-ar="الفئات" data-en="Categories">الفئات</a></li>
+                        <li><a href="{{ url_for('about') }}" data-ar="عن صفقة" data-en="About">عن صفقة</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 data-ar="المساعدة" data-en="Help">المساعدة</h4>
+                    <ul>
+                        <li><a href="{{ url_for('support') }}" data-ar="مركز الدعم" data-en="Support Center">مركز الدعم</a></li>
+                        <li><a href="{{ url_for('support') }}#faq" data-ar="الأسئلة الشائعة" data-en="FAQ">الأسئلة الشائعة</a></li>
+                        <li><a href="{{ url_for('support') }}#contact" data-ar="تواصل معنا" data-en="Contact Us">تواصل معنا</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 data-ar="تواصل معنا" data-en="Contact">تواصل معنا</h4>
+                    <div class="footer-contact">
+                        <p>📧 support@safqa.ly</p>
+                        <p>📞 <span dir="ltr">0919981147</span></p>
+                        <p>📍 <span data-ar="طرابلس، ليبيا" data-en="Tripoli, Libya">طرابلس، ليبيا</span></p>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p data-ar="© 2024 صفقة. جميع الحقوق محفوظة" data-en="© 2024 SAFQA. All rights reserved">© 2024 صفقة. جميع الحقوق محفوظة</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=20260108"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}العروض الساخنة - صفقة{% endblock %}
+
+{% block content %}
+<section class="page-header hot-deals-header">
+    <div class="container">
+        <div class="page-header-content animate-on-scroll">
+            <h1 class="page-title">
+                <span class="fire-icon-large">🔥</span>
+                <span data-ar="العروض الساخنة" data-en="Hot Deals">العروض الساخنة</span>
+            </h1>
+            <p class="page-subtitle" data-ar="أفضل الصفقات بأعلى الخصومات - لا تفوّت الفرصة!" data-en="Best deals with highest discounts - Don't miss out!">أفضل الصفقات بأعلى الخصومات - لا تفوّت الفرصة!</p>
+        </div>
+    </div>
+</section>
+
+{% if deals|length > 0 %}
+<!-- Featured Deal (First deal as hero) -->
+<section class="featured-deal-section">
+    <div class="container">
+        {% set featured = deals[0] %}
+        <article class="featured-deal animate-on-scroll" data-deal-id="{{ featured.id }}">
+            <div class="featured-deal-image">
+                <img class="deal-img" src="{{ url_for('static', filename='images/' ~ featured.image) }}" alt="{{ featured.name }}"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="deal-image-placeholder featured-placeholder" style="display:none;">
+                    <span>{{ featured.name[:2] }}</span>
+                </div>
+                <div class="featured-badges">
+                    <span class="deal-badge hot-badge large">🔥 HOT DEAL</span>
+                    <span class="deal-discount large">-{{ featured.discount|int }}%</span>
+                </div>
+            </div>
+            <div class="featured-deal-content">
+                <span class="deal-category">{{ featured.category }}</span>
+                <h2 class="featured-deal-title">{{ featured.name }}</h2>
+                <p class="featured-deal-desc">{{ featured.description }}</p>
+                <div class="featured-prices">
+                    <span class="featured-price-original">{{ featured.original_price }} د.ل</span>
+                    <span class="featured-price-current">{{ featured.deal_price }} د.ل</span>
+                    <span class="featured-savings" data-ar="توفير {{ featured.original_price - featured.deal_price }} د.ل" data-en="Save {{ featured.original_price - featured.deal_price }} LYD">توفير {{ featured.original_price - featured.deal_price }} د.ل</span>
+                </div>
+                <div class="featured-progress">
+                    <div class="progress-bar large">
+                        <div class="progress-fill" style="width: {{ (featured.current / featured.target * 100)|int }}%"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span class="progress-count">{{ featured.current }}/{{ featured.target }} <span data-ar="مشترك" data-en="joined">مشترك</span></span>
+                        <span class="progress-percent">{{ (featured.current / featured.target * 100)|int }}%</span>
+                    </div>
+                </div>
+                <div class="featured-countdown" data-deadline="{{ featured.deadline }}">
+                    <span class="countdown-label" data-ar="ينتهي العرض خلال:" data-en="Offer ends in:">ينتهي العرض خلال:</span>
+                    <div class="countdown-boxes">
+                        <div class="countdown-box">
+                            <span class="countdown-value days">00</span>
+                            <span class="countdown-unit" data-ar="يوم" data-en="Days">يوم</span>
+                        </div>
+                        <div class="countdown-box">
+                            <span class="countdown-value hours">00</span>
+                            <span class="countdown-unit" data-ar="ساعة" data-en="Hours">ساعة</span>
+                        </div>
+                        <div class="countdown-box">
+                            <span class="countdown-value minutes">00</span>
+                            <span class="countdown-unit" data-ar="دقيقة" data-en="Minutes">دقيقة</span>
+                        </div>
+                        <div class="countdown-box">
+                            <span class="countdown-value seconds">00</span>
+                            <span class="countdown-unit" data-ar="ثانية" data-en="Seconds">ثانية</span>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('deal_detail', deal_id=featured.id) }}" class="btn btn-gold btn-lg featured-cta">
+                    <span data-ar="انضم الآن" data-en="Join Now">انضم الآن</span>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </a>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- Bento Grid Layout for remaining deals -->
+{% if deals|length > 1 %}
+<section class="bento-deals-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title" data-ar="المزيد من العروض الساخنة" data-en="More Hot Deals">المزيد من العروض الساخنة</h2>
+        </div>
+        
+        <div class="bento-grid">
+            {% for deal in deals[1:] %}
+            <article class="bento-card {% if loop.index in [1, 4] %}bento-large{% endif %} animate-on-scroll" style="animation-delay: {{ loop.index0 * 0.1 }}s" data-deal-id="{{ deal.id }}">
+                <div class="bento-image">
+                    <img class="deal-img" src="{{ url_for('static', filename='images/' ~ deal.image) }}" alt="{{ deal.name }}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="deal-image-placeholder" style="display:none;">
+                        <span>{{ deal.name[:2] }}</span>
+                    </div>
+                    <span class="deal-discount">-{{ deal.discount|int }}%</span>
+                </div>
+                <div class="bento-content">
+                    <span class="deal-category">{{ deal.category }}</span>
+                    <h3 class="bento-title">{{ deal.name }}</h3>
+                    <div class="deal-prices">
+                        <span class="deal-price-original">{{ deal.original_price }} د.ل</span>
+                        <span class="deal-price-current">{{ deal.deal_price }} د.ل</span>
+                    </div>
+                    <div class="deal-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (deal.current / deal.target * 100)|int }}%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>{{ deal.current }}/{{ deal.target }}</span>
+                        </div>
+                    </div>
+                    <div class="deal-countdown compact" data-deadline="{{ deal.deadline }}">
+                        <span class="countdown-timer"></span>
+                    </div>
+                    <a href="{{ url_for('deal_detail', deal_id=deal.id) }}" class="btn btn-primary bento-cta">
+                        <span data-ar="انضم" data-en="Join">انضم</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% else %}
+<section class="empty-state">
+    <div class="container">
+        <div class="empty-content">
+            <div class="empty-icon">🔥</div>
+            <h2 data-ar="لا توجد عروض ساخنة حالياً" data-en="No hot deals currently">لا توجد عروض ساخنة حالياً</h2>
+            <p data-ar="تابعنا للحصول على إشعارات بالعروض الجديدة" data-en="Follow us to get notifications about new deals">تابعنا للحصول على إشعارات بالعروض الجديدة</p>
+            <a href="{{ url_for('categories') }}" class="btn btn-primary">
+                <span data-ar="تصفح جميع الصفقات" data-en="Browse All Deals">تصفح جميع الصفقات</span>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Banner -->
+<section class="cta-banner animate-on-scroll">
+    <div class="container">
+        <div class="cta-banner-content">
+            <div class="cta-banner-text">
+                <h3 data-ar="لا تفوّت أي صفقة!" data-en="Don't miss any deal!">لا تفوّت أي صفقة!</h3>
+                <p data-ar="سجّل الآن واحصل على إشعارات فورية بالعروض الجديدة" data-en="Register now and get instant notifications about new deals">سجّل الآن واحصل على إشعارات فورية بالعروض الجديدة</p>
+            </div>
+            {% if not current_user %}
+            <a href="{{ url_for('register') }}" class="btn btn-gold">
+                <span data-ar="إنشاء حساب" data-en="Create Account">إنشاء حساب</span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

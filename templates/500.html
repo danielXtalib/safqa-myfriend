@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}500 - خطأ في الخادم{% endblock %}
+
+{% block content %}
+<section class="error-section">
+    <div class="container">
+        <div class="error-content animate-on-scroll">
+            <div class="error-code">500</div>
+            <h1 data-ar="خطأ في الخادم" data-en="Server Error">خطأ في الخادم</h1>
+            <p data-ar="عذراً، حدث خطأ غير متوقع. فريقنا يعمل على حل المشكلة." data-en="Sorry, an unexpected error occurred. Our team is working on fixing it.">عذراً، حدث خطأ غير متوقع. فريقنا يعمل على حل المشكلة.</p>
+            <div class="error-actions">
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+                    <span data-ar="العودة للرئيسية" data-en="Back to Home">العودة للرئيسية</span>
+                </a>
+                <a href="{{ url_for('support') }}" class="btn btn-secondary btn-lg">
+                    <span data-ar="تواصل معنا" data-en="Contact Us">تواصل معنا</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

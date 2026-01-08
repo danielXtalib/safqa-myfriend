@@ -1,0 +1,185 @@
+{% extends "admin/base.html" %}
+
+{% block title %}المستخدمين{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1 class="admin-title">👥 المستخدمين</h1>
+    <div class="admin-user">
+        <div class="admin-user-avatar">{{ current_user.first_name[0] }}</div>
+        <div class="admin-user-info">
+            <div class="admin-user-name">{{ current_user.first_name }} {{ current_user.last_name }}</div>
+            <div class="admin-user-role">مدير النظام</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<form class="filters-bar" method="GET">
+    <input type="text" 
+           name="search" 
+           class="search-input" 
+           placeholder="🔍 البحث بالاسم، البريد، أو رقم الهاتف..."
+           value="{{ search }}">
+    <button type="submit" class="btn btn-primary">بحث</button>
+    {% if search %}
+    <a href="{{ url_for('admin_users') }}" class="btn btn-outline">إلغاء البحث</a>
+    {% endif %}
+</form>
+
+<!-- Users Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">
+            جميع المستخدمين 
+            <span class="badge badge-primary" style="margin-right: 10px;">{{ users|length }}</span>
+        </h3>
+    </div>
+    
+    {% if users %}
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>المستخدم</th>
+                <th>البريد الإلكتروني</th>
+                <th>رقم الهاتف</th>
+                <th>الطلبات</th>
+                <th>الحالة</th>
+                <th>تاريخ التسجيل</th>
+                <th>إجراء</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr {% if user.is_blocked %}style="opacity: 0.6; background: rgba(255, 82, 82, 0.05);"{% endif %}>
+                <td style="color: var(--text-muted);">{{ user.id }}</td>
+                <td>
+                    <div class="cell-info">
+                        <div class="cell-avatar" {% if user.is_blocked %}style="background: var(--danger);"{% endif %}>
+                            {{ user.first_name[0] }}
+                        </div>
+                        <div>
+                            <div class="cell-name">{{ user.first_name }} {{ user.last_name }}</div>
+                            {% if user.is_blocked %}
+                            <div class="cell-sub" style="color: var(--danger);">🚫 محظور</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td style="font-family: var(--font-en);">{{ user.email }}</td>
+                <td style="font-family: var(--font-en);">{{ user.phone }}</td>
+                <td>
+                    <span class="badge badge-primary">{{ user.order_count }}</span>
+                </td>
+                <td>
+                    {% if user.is_admin %}
+                        <span class="badge" style="background: rgba(245, 197, 66, 0.15); color: var(--gold);">👑 مدير</span>
+                    {% elif user.is_blocked %}
+                        <span class="badge badge-danger">🚫 محظور</span>
+                    {% else %}
+                        <span class="badge badge-success">✅ نشط</span>
+                    {% endif %}
+                </td>
+                <td style="color: var(--text-secondary); font-size: 0.9rem;">
+                    {{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '-' }}
+                </td>
+                <td>
+                    {% if not user.is_admin %}
+                        {% if user.is_blocked %}
+                        <form action="{{ url_for('admin_unblock_user', user_id=user.id) }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn btn-sm" style="background: rgba(76, 175, 80, 0.15); color: var(--success); border: 1px solid rgba(76, 175, 80, 0.3);">
+                                ✅ إلغاء الحظر
+                            </button>
+                        </form>
+                        {% else %}
+                        <button type="button" class="btn btn-sm" style="background: rgba(255, 82, 82, 0.15); color: var(--danger); border: 1px solid rgba(255, 82, 82, 0.3);"
+                                onclick="showBlockModal({{ user.id }}, '{{ user.first_name }} {{ user.last_name }}')">
+                            🚫 حظر
+                        </button>
+                        {% endif %}
+                    {% else %}
+                        <span style="color: var(--text-muted); font-size: 0.85rem;">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">👥</div>
+        <div class="empty-state-text">
+            {% if search %}
+                لا توجد نتائج للبحث "{{ search }}"
+            {% else %}
+                لا يوجد مستخدمين مسجلين
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Block User Modal -->
+<div id="blockModal" style="
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+">
+    <div style="
+        background: var(--card-surface);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        max-width: 500px;
+        width: 90%;
+    ">
+        <h3 style="margin-bottom: 16px; color: var(--danger);">🚫 حظر المستخدم</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+            هل أنت متأكد من حظر <strong id="blockUserName"></strong>؟
+        </p>
+        <form id="blockForm" method="POST">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; color: var(--text-secondary); margin-bottom: 8px;">سبب الحظر:</label>
+                <input type="text" name="reason" placeholder="مثال: مخالفة شروط الاستخدام" style="
+                    width: 100%;
+                    padding: 12px 16px;
+                    background: var(--bg-secondary);
+                    border: 1px solid var(--card-border);
+                    border-radius: var(--radius-md);
+                    color: var(--text-primary);
+                    font-family: inherit;
+                ">
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn btn-outline" onclick="hideBlockModal()">إلغاء</button>
+                <button type="submit" class="btn" style="background: var(--danger); color: white;">🚫 تأكيد الحظر</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showBlockModal(userId, userName) {
+    document.getElementById('blockUserName').textContent = userName;
+    document.getElementById('blockForm').action = '/admin/user/' + userId + '/block';
+    document.getElementById('blockModal').style.display = 'flex';
+}
+
+function hideBlockModal() {
+    document.getElementById('blockModal').style.display = 'none';
+}
+
+// Close modal on outside click
+document.getElementById('blockModal').addEventListener('click', function(e) {
+    if (e.target === this) hideBlockModal();
+});
+</script>
+{% endblock %}

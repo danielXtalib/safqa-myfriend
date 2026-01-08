@@ -1,0 +1,243 @@
+{% extends "admin/base.html" %}
+
+{% block title %}لوحة التحكم{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1 class="admin-title">مرحباً، <span>{{ current_user.first_name }}</span> 👋</h1>
+    <div class="admin-user">
+        <div class="admin-user-avatar">{{ current_user.first_name[0] }}</div>
+        <div class="admin-user-info">
+            <div class="admin-user-name">{{ current_user.first_name }} {{ current_user.last_name }}</div>
+            <div class="admin-user-role">مدير النظام</div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card" style="border-color: rgba(76, 175, 80, 0.5); background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), transparent);">
+        <div class="stat-icon" style="background: rgba(76, 175, 80, 0.2);">🟢</div>
+        <div class="stat-value" style="color: #4CAF50;">{{ online_count }}</div>
+        <div class="stat-label">متصل الآن</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon primary">👥</div>
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-label">إجمالي المستخدمين</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon secondary">🛒</div>
+        <div class="stat-value">{{ total_orders }}</div>
+        <div class="stat-label">إجمالي الطلبات</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon gold">🎯</div>
+        <div class="stat-value">{{ active_deals }}</div>
+        <div class="stat-label">صفقات نشطة</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon danger">🎫</div>
+        <div class="stat-value">{{ open_tickets }}</div>
+        <div class="stat-label">تذاكر مفتوحة</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon primary">💰</div>
+        <div class="stat-value">{{ "{:,.0f}".format(total_revenue) }}</div>
+        <div class="stat-label">الإيرادات (د.ل)</div>
+    </div>
+</div>
+
+<!-- Online Visitors -->
+{% if online_visitors %}
+<div class="admin-card" style="margin-bottom: 24px;">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">
+            🟢 الزوار المتصلون الآن
+            <span class="badge badge-success" style="margin-right: 10px;">{{ online_count }}</span>
+        </h3>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>الزائر</th>
+                <th>الصفحة الحالية</th>
+                <th>آخر نشاط</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for visitor in online_visitors[:10] %}
+            <tr>
+                <td>
+                    {% if visitor.user_name %}
+                    <div class="cell-info">
+                        <div class="cell-avatar" style="background: var(--secondary);">{{ visitor.user_name[0] }}</div>
+                        <div class="cell-name">{{ visitor.user_name }}</div>
+                    </div>
+                    {% else %}
+                    <span style="color: var(--text-muted);">زائر #{{ visitor.visitor_id }}</span>
+                    {% endif %}
+                </td>
+                <td style="font-family: var(--font-en); direction: ltr; text-align: left;">{{ visitor.page }}</td>
+                <td style="color: var(--text-secondary); font-size: 0.85rem;">
+                    {{ visitor.last_seen.strftime('%H:%M:%S') }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- Recent Orders -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">🛒 آخر الطلبات</h3>
+        <a href="{{ url_for('admin_orders') }}" class="btn btn-outline btn-sm">عرض الكل</a>
+    </div>
+    
+    {% if recent_orders %}
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>المستخدم</th>
+                <th>المنتج</th>
+                <th>السعر</th>
+                <th>الحالة</th>
+                <th>التاريخ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in recent_orders %}
+            <tr>
+                <td>
+                    <div class="cell-info">
+                        <div class="cell-avatar">{{ order.first_name[0] }}</div>
+                        <div>
+                            <div class="cell-name">{{ order.first_name }} {{ order.last_name }}</div>
+                            <div class="cell-sub">{{ order.phone }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ order.product_name }}</td>
+                <td>
+                    <span class="price">{{ "{:,.0f}".format(order.deal_price) }}</span>
+                    <span class="price-currency">د.ل</span>
+                </td>
+                <td>
+                    {% if order.campaign_status == 'success' %}
+                        <span class="badge badge-success">مكتمل</span>
+                    {% elif order.campaign_status == 'active' %}
+                        <span class="badge badge-primary">نشط</span>
+                    {% else %}
+                        <span class="badge badge-secondary">{{ order.campaign_status }}</span>
+                    {% endif %}
+                </td>
+                <td style="color: var(--text-secondary); font-size: 0.9rem;">
+                    {{ order.joined_at.strftime('%Y-%m-%d %H:%M') if order.joined_at else '-' }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🛒</div>
+        <div class="empty-state-text">لا توجد طلبات بعد</div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Two Column Layout -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <!-- Recent Users -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3 class="admin-card-title">👥 آخر المستخدمين</h3>
+            <a href="{{ url_for('admin_users') }}" class="btn btn-outline btn-sm">عرض الكل</a>
+        </div>
+        
+        {% if recent_users %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>التاريخ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in recent_users %}
+                <tr>
+                    <td>
+                        <div class="cell-info">
+                            <div class="cell-avatar">{{ user.first_name[0] }}</div>
+                            <div>
+                                <div class="cell-name">{{ user.first_name }} {{ user.last_name }}</div>
+                                <div class="cell-sub">{{ user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="color: var(--text-secondary); font-size: 0.85rem;">
+                        {{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '-' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">👥</div>
+            <div class="empty-state-text">لا يوجد مستخدمين</div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Tickets -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3 class="admin-card-title">🎫 آخر التذاكر</h3>
+            <a href="{{ url_for('admin_tickets') }}" class="btn btn-outline btn-sm">عرض الكل</a>
+        </div>
+        
+        {% if recent_tickets %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>الموضوع</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in recent_tickets %}
+                <tr>
+                    <td>
+                        <div class="cell-name">{{ ticket.subject }}</div>
+                        <div class="cell-sub">{{ ticket.first_name or 'زائر' }} - {{ ticket.category }}</div>
+                    </td>
+                    <td>
+                        {% if ticket.status == 'open' %}
+                            <span class="badge badge-warning">مفتوح</span>
+                        {% elif ticket.status == 'closed' %}
+                            <span class="badge badge-success">مغلق</span>
+                        {% else %}
+                            <span class="badge badge-primary">{{ ticket.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🎫</div>
+            <div class="empty-state-text">لا توجد تذاكر</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

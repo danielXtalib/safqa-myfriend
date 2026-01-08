@@ -1,0 +1,165 @@
+{% extends "admin/base.html" %}
+
+{% block title %}تذكرة #{{ ticket.id }}{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1 class="admin-title">🎫 تذكرة #{{ ticket.id }}</h1>
+    <a href="{{ url_for('admin_tickets') }}" class="btn btn-outline">← العودة للتذاكر</a>
+</div>
+
+<!-- Ticket Info -->
+<div class="admin-card" style="margin-bottom: 24px;">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">معلومات التذكرة</h3>
+        <div>
+            {% if ticket.status == 'open' %}
+                <span class="badge badge-warning">مفتوح</span>
+            {% elif ticket.status == 'in_progress' %}
+                <span class="badge badge-primary">قيد المعالجة</span>
+            {% elif ticket.status == 'closed' %}
+                <span class="badge badge-success">مغلق</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="padding: 24px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 24px;">
+            <div>
+                <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 4px;">المرسل</div>
+                <div style="font-weight: 600;">
+                    {% if ticket.first_name %}
+                        {{ ticket.first_name }} {{ ticket.last_name }}
+                    {% else %}
+                        زائر
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 4px;">البريد الإلكتروني</div>
+                <div style="font-family: var(--font-en);">{{ ticket.email or 'غير متوفر' }}</div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 4px;">رقم الهاتف</div>
+                <div style="font-family: var(--font-en);">{{ ticket.phone or 'غير متوفر' }}</div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 4px;">التصنيف</div>
+                <div>
+                    {% if ticket.category == 'orders' %}
+                        الطلبات
+                    {% elif ticket.category == 'payments' %}
+                        المدفوعات
+                    {% elif ticket.category == 'account' %}
+                        الحساب
+                    {% elif ticket.category == 'technical' %}
+                        تقني
+                    {% else %}
+                        {{ ticket.category }}
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+                <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 4px;">تاريخ الإرسال</div>
+                <div>{{ ticket.created_at.strftime('%Y-%m-%d %H:%M') if ticket.created_at else '-' }}</div>
+            </div>
+        </div>
+        
+        <!-- Subject -->
+        <div style="margin-bottom: 24px;">
+            <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">الموضوع</div>
+            <div style="font-size: 1.2rem; font-weight: 700; color: var(--primary);">{{ ticket.subject }}</div>
+        </div>
+        
+        <!-- Message -->
+        <div style="background: var(--bg-secondary); border-radius: var(--radius-md); padding: 20px; border-right: 4px solid var(--primary);">
+            <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">رسالة العميل</div>
+            <div style="line-height: 1.8; white-space: pre-wrap;">{{ ticket.message }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Reply (if exists) -->
+{% if ticket.admin_reply %}
+<div class="admin-card" style="margin-bottom: 24px;">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">✅ ردك السابق</h3>
+        <span style="color: var(--text-secondary); font-size: 0.85rem;">
+            {{ ticket.replied_at.strftime('%Y-%m-%d %H:%M') if ticket.replied_at else '' }}
+        </span>
+    </div>
+    <div style="padding: 24px;">
+        <div style="background: rgba(24, 240, 200, 0.1); border-radius: var(--radius-md); padding: 20px; border-right: 4px solid var(--secondary);">
+            <div style="line-height: 1.8; white-space: pre-wrap;">{{ ticket.admin_reply }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Reply Form -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">💬 {{ 'تحديث الرد' if ticket.admin_reply else 'الرد على التذكرة' }}</h3>
+    </div>
+    <form action="{{ url_for('admin_reply_ticket', ticket_id=ticket.id) }}" method="POST" style="padding: 24px;">
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; color: var(--text-secondary); margin-bottom: 8px;">ردك</label>
+            <textarea name="reply" rows="6" style="
+                width: 100%;
+                padding: 16px;
+                background: var(--bg-secondary);
+                border: 1px solid var(--card-border);
+                border-radius: var(--radius-md);
+                color: var(--text-primary);
+                font-family: inherit;
+                font-size: 1rem;
+                resize: vertical;
+            " placeholder="اكتب ردك هنا...">{{ ticket.admin_reply or '' }}</textarea>
+        </div>
+        
+        <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+            <div>
+                <label style="color: var(--text-secondary); margin-left: 8px;">الحالة بعد الرد:</label>
+                <select name="status" style="
+                    padding: 10px 16px;
+                    background: var(--bg-secondary);
+                    border: 1px solid var(--card-border);
+                    border-radius: var(--radius-md);
+                    color: var(--text-primary);
+                    font-family: inherit;
+                ">
+                    <option value="in_progress" {% if ticket.status == 'in_progress' %}selected{% endif %}>قيد المعالجة</option>
+                    <option value="closed" {% if ticket.status == 'closed' %}selected{% endif %}>مغلق</option>
+                    <option value="open" {% if ticket.status == 'open' %}selected{% endif %}>مفتوح</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="margin-right: auto;">
+                📤 إرسال الرد
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Quick Contact -->
+{% if ticket.phone or ticket.email %}
+<div style="margin-top: 24px; padding: 20px; background: var(--card-surface); border: 1px solid var(--card-border); border-radius: var(--radius-lg);">
+    <h4 style="margin-bottom: 12px; color: var(--text-secondary);">📞 للتواصل السريع</h4>
+    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        {% if ticket.phone %}
+        <a href="tel:{{ ticket.phone }}" class="btn btn-outline" style="font-family: var(--font-en);">
+            📱 {{ ticket.phone }}
+        </a>
+        <a href="https://wa.me/218{{ ticket.phone[1:] }}" target="_blank" class="btn btn-outline" style="background: rgba(37, 211, 102, 0.1); border-color: #25D366; color: #25D366;">
+            💬 واتساب
+        </a>
+        {% endif %}
+        {% if ticket.email %}
+        <a href="mailto:{{ ticket.email }}" class="btn btn-outline">
+            📧 {{ ticket.email }}
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

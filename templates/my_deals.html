@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}صفقاتي - صفقة{% endblock %}
+
+{% block content %}
+<section class="page-header dashboard-header">
+    <div class="container">
+        <div class="page-header-content animate-on-scroll">
+            <div class="user-welcome">
+                <div class="user-avatar-large">{{ current_user.first_name[0] }}</div>
+                <div class="user-info">
+                    <h1>
+                        <span data-ar="أهلاً" data-en="Hello">أهلاً</span>
+                        {{ current_user.first_name }}! 👋
+                    </h1>
+                    <p data-ar="تابع صفقاتك وحالة طلباتك" data-en="Track your deals and order status">تابع صفقاتك وحالة طلباتك</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Dashboard Stats -->
+<section class="dashboard-stats">
+    <div class="container">
+        <div class="stats-row animate-on-scroll">
+            <div class="dash-stat">
+                <div class="dash-stat-icon active">🔥</div>
+                <div class="dash-stat-info">
+                    <span class="dash-stat-number">{{ active_deals|length }}</span>
+                    <span class="dash-stat-label" data-ar="صفقات نشطة" data-en="Active Deals">صفقات نشطة</span>
+                </div>
+            </div>
+            <div class="dash-stat">
+                <div class="dash-stat-icon processing">⏳</div>
+                <div class="dash-stat-info">
+                    <span class="dash-stat-number">{{ processing_deals|length }}</span>
+                    <span class="dash-stat-label" data-ar="قيد المعالجة" data-en="Processing">قيد المعالجة</span>
+                </div>
+            </div>
+            <div class="dash-stat">
+                <div class="dash-stat-icon completed">✅</div>
+                <div class="dash-stat-info">
+                    <span class="dash-stat-number">{{ completed_deals|length }}</span>
+                    <span class="dash-stat-label" data-ar="مكتملة" data-en="Completed">مكتملة</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Active Deals -->
+<section class="dashboard-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title">
+                <span class="section-icon">🔥</span>
+                <span data-ar="صفقاتي النشطة" data-en="My Active Deals">صفقاتي النشطة</span>
+            </h2>
+        </div>
+        
+        {% if active_deals|length > 0 %}
+        <div class="dashboard-deals-grid">
+            {% for deal in active_deals %}
+            <article class="dashboard-deal-card animate-on-scroll" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                <div class="deal-card-status">
+                    <span class="status-badge active" data-ar="نشطة" data-en="Active">نشطة</span>
+                </div>
+                <div class="deal-card-image">
+                    <div class="deal-image-placeholder">
+                        <span>{{ deal.name[:2] }}</span>
+                    </div>
+                    <span class="deal-discount">-{{ deal.discount|int }}%</span>
+                </div>
+                <div class="deal-card-content">
+                    <h3 class="deal-title">{{ deal.name }}</h3>
+                    <div class="deal-price">{{ deal.deal_price }} د.ل</div>
+                    
+                    <div class="deal-progress">
+                        <div class="progress-header">
+                            <span data-ar="التقدم" data-en="Progress">التقدم</span>
+                            <span>{{ deal.current }}/{{ deal.target }}</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (deal.current / deal.target * 100)|int }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="deal-countdown compact" data-deadline="{{ deal.deadline }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span class="countdown-timer"></span>
+                    </div>
+                    
+                    <div class="deal-timeline">
+                        <div class="timeline-step completed">
+                            <div class="step-dot"></div>
+                            <span data-ar="انضممت" data-en="Joined">انضممت</span>
+                        </div>
+                        <div class="timeline-step {% if (deal.current / deal.target * 100) >= 50 %}completed{% endif %}">
+                            <div class="step-dot"></div>
+                            <span data-ar="50%" data-en="50%">50%</span>
+                        </div>
+                        <div class="timeline-step {% if deal.campaign_status == 'success' %}completed{% endif %}">
+                            <div class="step-dot"></div>
+                            <span data-ar="اكتمال" data-en="Complete">اكتمال</span>
+                        </div>
+                    </div>
+                    
+                    <a href="{{ url_for('deal_detail', deal_id=deal.campaign_id) }}" class="btn btn-outline btn-sm">
+                        <span data-ar="عرض التفاصيل" data-en="View Details">عرض التفاصيل</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state compact animate-on-scroll">
+            <div class="empty-icon">🔍</div>
+            <h3 data-ar="لا توجد صفقات نشطة" data-en="No active deals">لا توجد صفقات نشطة</h3>
+            <p data-ar="ابدأ بالانضمام لصفقة جديدة" data-en="Start by joining a new deal">ابدأ بالانضمام لصفقة جديدة</p>
+            <a href="{{ url_for('hot_deals') }}" class="btn btn-primary">
+                <span data-ar="اكتشف الصفقات" data-en="Discover Deals">اكتشف الصفقات</span>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Processing Deals -->
+{% if processing_deals|length > 0 %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title">
+                <span class="section-icon">⏳</span>
+                <span data-ar="قيد المعالجة والتوصيل" data-en="Processing & Delivery">قيد المعالجة والتوصيل</span>
+            </h2>
+        </div>
+        
+        <div class="dashboard-deals-grid">
+            {% for deal in processing_deals %}
+            <article class="dashboard-deal-card processing animate-on-scroll" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                <div class="deal-card-status">
+                    <span class="status-badge processing" data-ar="قيد المعالجة" data-en="Processing">قيد المعالجة</span>
+                </div>
+                <div class="deal-card-image">
+                    <div class="deal-image-placeholder">
+                        <span>{{ deal.name[:2] }}</span>
+                    </div>
+                </div>
+                <div class="deal-card-content">
+                    <h3 class="deal-title">{{ deal.name }}</h3>
+                    <div class="deal-price">{{ deal.deal_price }} د.ل</div>
+                    
+                    <div class="processing-timeline">
+                        <div class="timeline-step completed">
+                            <div class="step-icon">✓</div>
+                            <div class="step-info">
+                                <span class="step-title" data-ar="تم الدفع" data-en="Paid">تم الدفع</span>
+                            </div>
+                        </div>
+                        <div class="timeline-step active">
+                            <div class="step-icon">📦</div>
+                            <div class="step-info">
+                                <span class="step-title" data-ar="جاري التجهيز" data-en="Preparing">جاري التجهيز</span>
+                            </div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="step-icon">🚚</div>
+                            <div class="step-info">
+                                <span class="step-title" data-ar="في الطريق" data-en="On the way">في الطريق</span>
+                            </div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="step-icon">🏠</div>
+                            <div class="step-info">
+                                <span class="step-title" data-ar="تم التوصيل" data-en="Delivered">تم التوصيل</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Completed Deals -->
+{% if completed_deals|length > 0 %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title">
+                <span class="section-icon">✅</span>
+                <span data-ar="الصفقات المكتملة" data-en="Completed Deals">الصفقات المكتملة</span>
+            </h2>
+        </div>
+        
+        <div class="dashboard-deals-grid">
+            {% for deal in completed_deals %}
+            <article class="dashboard-deal-card completed animate-on-scroll" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                <div class="deal-card-status">
+                    {% if deal.participant_status == 'completed' %}
+                    <span class="status-badge completed" data-ar="مكتملة" data-en="Completed">مكتملة</span>
+                    {% else %}
+                    <span class="status-badge refunded" data-ar="مسترجعة" data-en="Refunded">مسترجعة</span>
+                    {% endif %}
+                </div>
+                <div class="deal-card-image">
+                    <div class="deal-image-placeholder">
+                        <span>{{ deal.name[:2] }}</span>
+                    </div>
+                </div>
+                <div class="deal-card-content">
+                    <h3 class="deal-title">{{ deal.name }}</h3>
+                    <div class="deal-price">{{ deal.deal_price }} د.ل</div>
+                    <div class="deal-date">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span>{{ deal.joined_at[:10] if deal.joined_at else 'N/A' }}</span>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Quick Actions -->
+<section class="quick-actions-section">
+    <div class="container">
+        <div class="quick-actions animate-on-scroll">
+            <a href="{{ url_for('hot_deals') }}" class="quick-action-card">
+                <div class="action-icon">🔥</div>
+                <span data-ar="اكتشف صفقات جديدة" data-en="Discover New Deals">اكتشف صفقات جديدة</span>
+            </a>
+            <a href="{{ url_for('support') }}" class="quick-action-card">
+                <div class="action-icon">💬</div>
+                <span data-ar="تواصل مع الدعم" data-en="Contact Support">تواصل مع الدعم</span>
+            </a>
+            <a href="{{ url_for('about') }}" class="quick-action-card">
+                <div class="action-icon">ℹ️</div>
+                <span data-ar="عن صفقة" data-en="About SAFQA">عن صفقة</span>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

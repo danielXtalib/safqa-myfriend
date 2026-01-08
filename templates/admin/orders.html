@@ -1,0 +1,215 @@
+{% extends "admin/base.html" %}
+
+{% block title %}الطلبات{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1 class="admin-title">🛒 الطلبات</h1>
+    <div class="admin-user">
+        <div class="admin-user-avatar">{{ current_user.first_name[0] }}</div>
+        <div class="admin-user-info">
+            <div class="admin-user-name">{{ current_user.first_name }} {{ current_user.last_name }}</div>
+            <div class="admin-user-role">مدير النظام</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<form class="filters-bar" method="GET">
+    <input type="text" 
+           name="search" 
+           class="search-input" 
+           placeholder="🔍 البحث بالاسم، الهاتف، أو المنتج..."
+           value="{{ search }}">
+    
+    <select name="status" class="filter-select" onchange="this.form.submit()">
+        <option value="">جميع الحالات</option>
+        <option value="joined" {% if status == 'joined' %}selected{% endif %}>منضم</option>
+        <option value="paid" {% if status == 'paid' %}selected{% endif %}>مدفوع</option>
+        <option value="delivered" {% if status == 'delivered' %}selected{% endif %}>تم التوصيل</option>
+        <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>ملغي</option>
+    </select>
+    
+    <button type="submit" class="btn btn-primary">بحث</button>
+    {% if search or status %}
+    <a href="{{ url_for('admin_orders') }}" class="btn btn-outline">إلغاء الفلتر</a>
+    {% endif %}
+</form>
+
+<!-- Orders Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">
+            جميع الطلبات
+            <span class="badge badge-primary" style="margin-right: 10px;">{{ orders|length }}</span>
+        </h3>
+    </div>
+    
+    {% if orders %}
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>المستخدم</th>
+                <th>المنتج</th>
+                <th>السعر</th>
+                <th>حالة الصفقة</th>
+                <th>التقدم</th>
+                <th>حالة الطلب</th>
+                <th>التاريخ</th>
+                <th>إجراء</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td style="color: var(--text-muted);">{{ order.id }}</td>
+                <td>
+                    <div class="cell-info">
+                        <div class="cell-avatar">{{ order.first_name[0] }}</div>
+                        <div>
+                            <div class="cell-name">{{ order.first_name }} {{ order.last_name }}</div>
+                            <div class="cell-sub">{{ order.phone }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="cell-info">
+                        {% if order.image %}
+                        <div class="cell-avatar square" style="background: var(--bg-secondary);">
+                            <img src="/static/images/{{ order.image }}" alt="" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm);">
+                        </div>
+                        {% endif %}
+                        <div class="cell-name">{{ order.product_name }}</div>
+                    </div>
+                </td>
+                <td>
+                    <span class="price">{{ "{:,.0f}".format(order.deal_price) }}</span>
+                    <span class="price-currency">د.ل</span>
+                </td>
+                <td>
+                    {% if order.campaign_status == 'success' %}
+                        <span class="badge badge-success">نجحت</span>
+                    {% elif order.campaign_status == 'active' %}
+                        <span class="badge badge-primary">نشطة</span>
+                    {% elif order.campaign_status == 'failed' %}
+                        <span class="badge badge-danger">فشلت</span>
+                    {% else %}
+                        <span class="badge badge-secondary">{{ order.campaign_status }}</span>
+                    {% endif %}
+                </td>
+                <td style="min-width: 120px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-secondary);">
+                        <span>{{ order.current }}</span>
+                        <span>{{ order.target }}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ (order.current / order.target * 100)|int }}%;"></div>
+                    </div>
+                </td>
+                <td>
+                    {% if order.participant_status == 'joined' %}
+                        <span class="badge badge-warning">منضم</span>
+                    {% elif order.participant_status == 'paid' %}
+                        <span class="badge badge-primary">مدفوع</span>
+                    {% elif order.participant_status == 'delivered' %}
+                        <span class="badge badge-success">تم التوصيل</span>
+                    {% elif order.participant_status == 'cancelled' %}
+                        <span class="badge badge-danger">ملغي</span>
+                    {% else %}
+                        <span class="badge badge-secondary">{{ order.participant_status }}</span>
+                    {% endif %}
+                </td>
+                <td style="color: var(--text-secondary); font-size: 0.85rem; white-space: nowrap;">
+                    {{ order.joined_at.strftime('%Y-%m-%d %H:%M') if order.joined_at else '-' }}
+                </td>
+                <td>
+                    <button type="button" class="btn btn-sm" style="background: rgba(255, 82, 82, 0.15); color: var(--danger); border: 1px solid rgba(255, 82, 82, 0.3);"
+                            onclick="showCancelModal({{ order.id }}, '{{ order.first_name }} {{ order.last_name }}', '{{ order.product_name }}')">
+                        ❌ إلغاء
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🛒</div>
+        <div class="empty-state-text">
+            {% if search or status %}
+                لا توجد نتائج مطابقة
+            {% else %}
+                لا توجد طلبات بعد
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Cancel Order Modal -->
+<div id="cancelModal" style="
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+">
+    <div style="
+        background: var(--card-surface);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        max-width: 500px;
+        width: 90%;
+    ">
+        <h3 style="margin-bottom: 16px; color: var(--danger);">❌ إلغاء الطلب</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 8px;">
+            إلغاء طلب <strong id="cancelUserName"></strong>
+        </p>
+        <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem;">
+            المنتج: <span id="cancelProductName"></span>
+        </p>
+        <form id="cancelForm" method="POST">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; color: var(--text-secondary); margin-bottom: 8px;">سبب الإلغاء (سيظهر للمستخدم):</label>
+                <input type="text" name="reason" value="تم إلغاء طلبك بناءً على طلبك" style="
+                    width: 100%;
+                    padding: 12px 16px;
+                    background: var(--bg-secondary);
+                    border: 1px solid var(--card-border);
+                    border-radius: var(--radius-md);
+                    color: var(--text-primary);
+                    font-family: inherit;
+                ">
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn btn-outline" onclick="hideCancelModal()">تراجع</button>
+                <button type="submit" class="btn" style="background: var(--danger); color: white;">❌ تأكيد الإلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showCancelModal(orderId, userName, productName) {
+    document.getElementById('cancelUserName').textContent = userName;
+    document.getElementById('cancelProductName').textContent = productName;
+    document.getElementById('cancelForm').action = '/admin/order/' + orderId + '/cancel';
+    document.getElementById('cancelModal').style.display = 'flex';
+}
+
+function hideCancelModal() {
+    document.getElementById('cancelModal').style.display = 'none';
+}
+
+document.getElementById('cancelModal').addEventListener('click', function(e) {
+    if (e.target === this) hideCancelModal();
+});
+</script>
+{% endblock %}

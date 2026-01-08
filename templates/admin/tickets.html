@@ -1,0 +1,176 @@
+{% extends "admin/base.html" %}
+
+{% block title %}تذاكر الدعم{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1 class="admin-title">🎫 تذاكر الدعم</h1>
+    <div class="admin-user">
+        <div class="admin-user-avatar">{{ current_user.first_name[0] }}</div>
+        <div class="admin-user-info">
+            <div class="admin-user-name">{{ current_user.first_name }} {{ current_user.last_name }}</div>
+            <div class="admin-user-role">مدير النظام</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<form class="filters-bar" method="GET">
+    <select name="status" class="filter-select" onchange="this.form.submit()">
+        <option value="">جميع الحالات</option>
+        <option value="open" {% if status == 'open' %}selected{% endif %}>مفتوح</option>
+        <option value="in_progress" {% if status == 'in_progress' %}selected{% endif %}>قيد المعالجة</option>
+        <option value="closed" {% if status == 'closed' %}selected{% endif %}>مغلق</option>
+    </select>
+    
+    {% if status %}
+    <a href="{{ url_for('admin_tickets') }}" class="btn btn-outline">إلغاء الفلتر</a>
+    {% endif %}
+</form>
+
+<!-- Tickets Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">
+            جميع التذاكر
+            <span class="badge badge-primary" style="margin-right: 10px;">{{ tickets|length }}</span>
+        </h3>
+    </div>
+    
+    {% if tickets %}
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>المستخدم</th>
+                <th>الموضوع</th>
+                <th>التصنيف</th>
+                <th>الرسالة</th>
+                <th>الحالة</th>
+                <th>التاريخ</th>
+                <th>إجراء</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td style="color: var(--text-muted);">{{ ticket.id }}</td>
+                <td>
+                    {% if ticket.first_name %}
+                    <div class="cell-info">
+                        <div class="cell-avatar">{{ ticket.first_name[0] }}</div>
+                        <div>
+                            <div class="cell-name">{{ ticket.first_name }} {{ ticket.last_name }}</div>
+                            <div class="cell-sub">{{ ticket.email }}</div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <span style="color: var(--text-muted);">زائر</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="cell-name">{{ ticket.subject }}</div>
+                </td>
+                <td>
+                    {% if ticket.category == 'orders' %}
+                        <span class="badge badge-primary">الطلبات</span>
+                    {% elif ticket.category == 'payments' %}
+                        <span class="badge badge-gold" style="background: rgba(245, 197, 66, 0.15); color: var(--gold);">المدفوعات</span>
+                    {% elif ticket.category == 'account' %}
+                        <span class="badge badge-secondary">الحساب</span>
+                    {% elif ticket.category == 'technical' %}
+                        <span class="badge badge-danger">تقني</span>
+                    {% else %}
+                        <span class="badge badge-secondary">{{ ticket.category }}</span>
+                    {% endif %}
+                </td>
+                <td style="max-width: 250px;">
+                    <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary);">
+                        {{ ticket.message[:80] }}{% if ticket.message|length > 80 %}...{% endif %}
+                    </div>
+                </td>
+                <td>
+                    {% if ticket.status == 'open' %}
+                        <span class="badge badge-warning">مفتوح</span>
+                    {% elif ticket.status == 'in_progress' %}
+                        <span class="badge badge-primary">قيد المعالجة</span>
+                    {% elif ticket.status == 'closed' %}
+                        <span class="badge badge-success">مغلق</span>
+                    {% else %}
+                        <span class="badge badge-secondary">{{ ticket.status }}</span>
+                    {% endif %}
+                </td>
+                <td style="color: var(--text-secondary); font-size: 0.85rem; white-space: nowrap;">
+                    {{ ticket.created_at.strftime('%Y-%m-%d %H:%M') if ticket.created_at else '-' }}
+                </td>
+                <td style="white-space: nowrap;">
+                    <a href="{{ url_for('admin_view_ticket', ticket_id=ticket.id) }}" class="btn btn-primary btn-sm" style="margin-left: 8px;">
+                        👁️ عرض
+                    </a>
+                    <form action="{{ url_for('admin_update_ticket', ticket_id=ticket.id) }}" method="POST" style="display: inline;">
+                        <select name="status" class="filter-select" style="padding: 6px 10px; font-size: 0.8rem;" onchange="this.form.submit()">
+                            <option value="open" {% if ticket.status == 'open' %}selected{% endif %}>مفتوح</option>
+                            <option value="in_progress" {% if ticket.status == 'in_progress' %}selected{% endif %}>قيد المعالجة</option>
+                            <option value="closed" {% if ticket.status == 'closed' %}selected{% endif %}>مغلق</option>
+                        </select>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🎫</div>
+        <div class="empty-state-text">
+            {% if status %}
+                لا توجد تذاكر بحالة "{{ status }}"
+            {% else %}
+                لا توجد تذاكر دعم
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Ticket Details Modal (for future enhancement) -->
+<style>
+    .ticket-message-full {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .ticket-message-full.show {
+        display: flex;
+    }
+    
+    .ticket-modal {
+        background: var(--card-surface);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        max-width: 600px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+    
+    .ticket-modal h3 {
+        margin-bottom: 16px;
+        color: var(--primary);
+    }
+    
+    .ticket-modal p {
+        line-height: 1.8;
+        color: var(--text-secondary);
+    }
+</style>
+{% endblock %}

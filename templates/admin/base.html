@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}لوحة التحكم{% endblock %} - SAFQA Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #070B1A;
+            --bg-secondary: #0B1229;
+            --card-surface: #0E1733;
+            --card-border: #1C2A52;
+            --primary: #00E5FF;
+            --secondary: #18F0C8;
+            --gold: #F5C542;
+            --danger: #FF5252;
+            --success: #4CAF50;
+            --warning: #FFC107;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0AEC0;
+            --text-muted: #5A6A85;
+            --font-ar: 'Cairo', sans-serif;
+            --font-en: 'Space Grotesk', sans-serif;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-ar);
+            background: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .admin-sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--card-border);
+            padding: 24px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .admin-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--card-border);
+            margin-bottom: 24px;
+        }
+        
+        .admin-logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--bg-base);
+        }
+        
+        .admin-logo-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .admin-logo-text span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        
+        .admin-nav {
+            list-style: none;
+        }
+        
+        .admin-nav li {
+            margin-bottom: 8px;
+        }
+        
+        .admin-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        
+        .admin-nav a:hover {
+            background: var(--card-surface);
+            color: var(--text-primary);
+        }
+        
+        .admin-nav a.active {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(24, 240, 200, 0.1));
+            color: var(--primary);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+        }
+        
+        .admin-nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .admin-nav-divider {
+            height: 1px;
+            background: var(--card-border);
+            margin: 20px 0;
+        }
+        
+        .admin-nav-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 16px;
+            margin-bottom: 12px;
+        }
+        
+        /* Main Content */
+        .admin-main {
+            flex: 1;
+            margin-right: 280px;
+            padding: 32px;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+        
+        .admin-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .admin-title span {
+            color: var(--primary);
+        }
+        
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+        }
+        
+        .admin-user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-base);
+        }
+        
+        .admin-user-info {
+            text-align: right;
+        }
+        
+        .admin-user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .admin-user-role {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+        }
+        
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        
+        .stat-icon.primary { background: rgba(0, 229, 255, 0.15); }
+        .stat-icon.secondary { background: rgba(24, 240, 200, 0.15); }
+        .stat-icon.gold { background: rgba(245, 197, 66, 0.15); }
+        .stat-icon.danger { background: rgba(255, 82, 82, 0.15); }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: var(--font-en);
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* Data Tables */
+        .admin-card {
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        
+        .admin-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        .admin-card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .admin-table th,
+        .admin-table td {
+            padding: 16px 20px;
+            text-align: right;
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        .admin-table th {
+            background: var(--bg-secondary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .admin-table tr:hover td {
+            background: rgba(0, 229, 255, 0.03);
+        }
+        
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: rgba(76, 175, 80, 0.15);
+            color: var(--success);
+        }
+        
+        .badge-warning {
+            background: rgba(255, 193, 7, 0.15);
+            color: var(--warning);
+        }
+        
+        .badge-danger {
+            background: rgba(255, 82, 82, 0.15);
+            color: var(--danger);
+        }
+        
+        .badge-primary {
+            background: rgba(0, 229, 255, 0.15);
+            color: var(--primary);
+        }
+        
+        .badge-secondary {
+            background: rgba(160, 174, 192, 0.15);
+            color: var(--text-secondary);
+        }
+        
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            border: none;
+            font-family: inherit;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--bg-base);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 229, 255, 0.3);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+        
+        /* Search & Filters */
+        .filters-bar {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 16px;
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .filter-select {
+            padding: 12px 16px;
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* User/Product Info Cell */
+        .cell-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .cell-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-base);
+            flex-shrink: 0;
+        }
+        
+        .cell-avatar.square {
+            border-radius: var(--radius-sm);
+        }
+        
+        .cell-name {
+            font-weight: 600;
+        }
+        
+        .cell-sub {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Price */
+        .price {
+            font-family: var(--font-en);
+            font-weight: 600;
+        }
+        
+        .price-currency {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        /* Flash Messages */
+        .flash-messages {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .flash {
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .flash-success {
+            background: rgba(76, 175, 80, 0.15);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+        
+        .flash-error {
+            background: rgba(255, 82, 82, 0.15);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+        
+        .flash-warning {
+            background: rgba(255, 193, 7, 0.15);
+            border: 1px solid var(--warning);
+            color: var(--warning);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-state-text {
+            font-size: 1.1rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .admin-sidebar {
+                width: 80px;
+                padding: 16px;
+            }
+            
+            .admin-logo-text,
+            .admin-nav-text,
+            .admin-nav-label {
+                display: none;
+            }
+            
+            .admin-nav a {
+                justify-content: center;
+                padding: 14px;
+            }
+            
+            .admin-nav-icon {
+                margin: 0;
+            }
+            
+            .admin-main {
+                margin-right: 80px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                display: none;
+            }
+            
+            .admin-main {
+                margin-right: 0;
+                padding: 16px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .admin-table {
+                font-size: 0.85rem;
+            }
+            
+            .admin-table th,
+            .admin-table td {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <div class="admin-logo-icon">ص</div>
+                <div class="admin-logo-text">
+                    صفقة
+                    <span>لوحة التحكم</span>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="admin-nav">
+                    <li>
+                        <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+                            <span class="admin-nav-icon">📊</span>
+                            <span class="admin-nav-text">الرئيسية</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('admin_users') }}" class="{% if request.endpoint == 'admin_users' %}active{% endif %}">
+                            <span class="admin-nav-icon">👥</span>
+                            <span class="admin-nav-text">المستخدمين</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('admin_orders') }}" class="{% if request.endpoint == 'admin_orders' %}active{% endif %}">
+                            <span class="admin-nav-icon">🛒</span>
+                            <span class="admin-nav-text">الطلبات</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('admin_deals') }}" class="{% if request.endpoint == 'admin_deals' %}active{% endif %}">
+                            <span class="admin-nav-icon">🎯</span>
+                            <span class="admin-nav-text">الصفقات</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('admin_tickets') }}" class="{% if request.endpoint == 'admin_tickets' %}active{% endif %}">
+                            <span class="admin-nav-icon">🎫</span>
+                            <span class="admin-nav-text">التذاكر</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="admin-nav-divider"></div>
+                
+                <ul class="admin-nav">
+                    <li>
+                        <a href="{{ url_for('index') }}">
+                            <span class="admin-nav-icon">🌐</span>
+                            <span class="admin-nav-text">الموقع الرئيسي</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('logout') }}">
+                            <span class="admin-nav-icon">🚪</span>
+                            <span class="admin-nav-text">تسجيل الخروج</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    <script>
+        // Auto-hide flash messages
+        setTimeout(() => {
+            document.querySelectorAll('.flash').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(-20px)';
+                setTimeout(() => el.remove(), 300);
+            });
+        }, 4000);
+    </script>
+</body>
+</html>

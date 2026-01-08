@@ -1,0 +1,157 @@
+{% extends "admin/base.html" %}
+
+{% block title %}الصفقات{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1 class="admin-title">🎯 الصفقات</h1>
+    <div class="admin-user">
+        <div class="admin-user-avatar">{{ current_user.first_name[0] }}</div>
+        <div class="admin-user-info">
+            <div class="admin-user-name">{{ current_user.first_name }} {{ current_user.last_name }}</div>
+            <div class="admin-user-role">مدير النظام</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<form class="filters-bar" method="GET">
+    <select name="status" class="filter-select" onchange="this.form.submit()">
+        <option value="">جميع الحالات</option>
+        <option value="active" {% if status == 'active' %}selected{% endif %}>نشطة</option>
+        <option value="success" {% if status == 'success' %}selected{% endif %}>ناجحة</option>
+        <option value="failed" {% if status == 'failed' %}selected{% endif %}>فاشلة</option>
+        <option value="expired" {% if status == 'expired' %}selected{% endif %}>منتهية</option>
+    </select>
+    
+    {% if status %}
+    <a href="{{ url_for('admin_deals') }}" class="btn btn-outline">إلغاء الفلتر</a>
+    {% endif %}
+</form>
+
+<!-- Deals Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">
+            جميع الصفقات
+            <span class="badge badge-primary" style="margin-right: 10px;">{{ deals|length }}</span>
+        </h3>
+    </div>
+    
+    {% if deals %}
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>المنتج</th>
+                <th>السعر الأصلي</th>
+                <th>سعر الصفقة</th>
+                <th>الخصم</th>
+                <th>التقدم</th>
+                <th>المشاركين</th>
+                <th>الحالة</th>
+                <th>الموعد النهائي</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for deal in deals %}
+            <tr>
+                <td style="color: var(--text-muted);">{{ deal.id }}</td>
+                <td>
+                    <div class="cell-info">
+                        {% if deal.image %}
+                        <div class="cell-avatar square" style="background: var(--bg-secondary);">
+                            <img src="/static/images/{{ deal.image }}" alt="" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm);">
+                        </div>
+                        {% endif %}
+                        <div class="cell-name">{{ deal.product_name }}</div>
+                    </div>
+                </td>
+                <td>
+                    <span class="price" style="text-decoration: line-through; color: var(--text-muted);">{{ "{:,.0f}".format(deal.original_price) }}</span>
+                    <span class="price-currency">د.ل</span>
+                </td>
+                <td>
+                    <span class="price" style="color: var(--secondary);">{{ "{:,.0f}".format(deal.deal_price) }}</span>
+                    <span class="price-currency">د.ل</span>
+                </td>
+                <td>
+                    <span class="badge" style="background: rgba(245, 197, 66, 0.15); color: var(--gold);">
+                        {{ deal.discount|int }}%
+                    </span>
+                </td>
+                <td style="min-width: 140px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-secondary);">
+                        <span>{{ deal.current }}</span>
+                        <span>{{ deal.target }}</span>
+                    </div>
+                    <div class="progress-bar">
+                        {% set progress = (deal.current / deal.target * 100)|int %}
+                        <div class="progress-fill" style="width: {{ progress }}%; {% if progress >= 100 %}background: var(--success);{% endif %}"></div>
+                    </div>
+                    <div style="text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+                        {{ progress }}%
+                    </div>
+                </td>
+                <td style="text-align: center;">
+                    <span class="badge badge-primary">{{ deal.participant_count }}</span>
+                </td>
+                <td>
+                    {% if deal.status == 'active' %}
+                        <span class="badge badge-primary">نشطة</span>
+                    {% elif deal.status == 'success' %}
+                        <span class="badge badge-success">ناجحة</span>
+                    {% elif deal.status == 'failed' %}
+                        <span class="badge badge-danger">فاشلة</span>
+                    {% elif deal.status == 'expired' %}
+                        <span class="badge badge-secondary">منتهية</span>
+                    {% else %}
+                        <span class="badge badge-secondary">{{ deal.status }}</span>
+                    {% endif %}
+                </td>
+                <td style="color: var(--text-secondary); font-size: 0.85rem; white-space: nowrap;">
+                    {{ deal.deadline.strftime('%Y-%m-%d %H:%M') if deal.deadline else '-' }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🎯</div>
+        <div class="empty-state-text">
+            {% if status %}
+                لا توجد صفقات بحالة "{{ status }}"
+            {% else %}
+                لا توجد صفقات
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Summary Stats -->
+<div class="stats-grid" style="margin-top: 24px;">
+    {% set active_count = deals|selectattr('status', 'equalto', 'active')|list|length %}
+    {% set success_count = deals|selectattr('status', 'equalto', 'success')|list|length %}
+    {% set total_participants = deals|sum(attribute='participant_count') %}
+    
+    <div class="stat-card">
+        <div class="stat-icon primary">🎯</div>
+        <div class="stat-value">{{ active_count }}</div>
+        <div class="stat-label">صفقات نشطة</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon secondary">✅</div>
+        <div class="stat-value">{{ success_count }}</div>
+        <div class="stat-label">صفقات ناجحة</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon gold">👥</div>
+        <div class="stat-value">{{ total_participants }}</div>
+        <div class="stat-label">إجمالي المشاركين</div>
+    </div>
+</div>
+{% endblock %}

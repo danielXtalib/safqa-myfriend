@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}الإشعارات - صفقة{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">
+                <span class="title-icon">🔔</span>
+                <span data-ar="الإشعارات" data-en="Notifications">الإشعارات</span>
+            </h1>
+        </div>
+        
+        <div class="notifications-container">
+            {% if notifications %}
+                {% for notif in notifications %}
+                <div class="notification-card {{ 'unread' if not notif.is_read else '' }} notif-{{ notif.type }}">
+                    <div class="notif-icon">
+                        {% if notif.type == 'success' %}
+                            ✅
+                        {% elif notif.type == 'warning' %}
+                            ⚠️
+                        {% elif notif.type == 'error' %}
+                            ❌
+                        {% else %}
+                            ℹ️
+                        {% endif %}
+                    </div>
+                    <div class="notif-content">
+                        <h3 class="notif-title">{{ notif.title }}</h3>
+                        <p class="notif-message">{{ notif.message }}</p>
+                        <span class="notif-time">{{ notif.created_at.strftime('%Y-%m-%d %H:%M') if notif.created_at else '' }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">🔔</div>
+                    <h3 data-ar="لا توجد إشعارات" data-en="No Notifications">لا توجد إشعارات</h3>
+                    <p data-ar="ستظهر هنا إشعاراتك الجديدة" data-en="Your new notifications will appear here">ستظهر هنا إشعاراتك الجديدة</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<style>
+.notifications-container {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.notification-card {
+    display: flex;
+    gap: 16px;
+    padding: 20px;
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 16px;
+    transition: all var(--transition-base);
+}
+
+.notification-card.unread {
+    border-right: 4px solid var(--primary);
+    background: rgba(0, 229, 255, 0.03);
+}
+
+.notification-card.notif-success {
+    border-right-color: var(--success);
+}
+
+.notification-card.notif-warning {
+    border-right-color: var(--gold);
+}
+
+.notification-card.notif-error {
+    border-right-color: var(--danger);
+}
+
+.notif-icon {
+    font-size: 1.5rem;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    flex-shrink: 0;
+}
+
+.notif-content {
+    flex: 1;
+}
+
+.notif-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.notif-message {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+
+.notif-time {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-family: var(--font-en);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+}
+</style>
+{% endblock %}

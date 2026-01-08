@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}الفئات - صفقة{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <div class="page-header-content animate-on-scroll">
+            <h1 class="page-title" data-ar="تصفح الفئات" data-en="Browse Categories">تصفح الفئات</h1>
+            <p class="page-subtitle" data-ar="اكتشف جميع الصفقات المتاحة حسب الفئة" data-en="Discover all available deals by category">اكتشف جميع الصفقات المتاحة حسب الفئة</p>
+        </div>
+    </div>
+</section>
+
+<!-- Advanced Filter Section -->
+<section class="filter-section">
+    <div class="container">
+        <div class="advanced-filter animate-on-scroll">
+            <div class="filter-row">
+                <!-- Search -->
+                <div class="filter-group search-group">
+                    <label data-ar="بحث" data-en="Search">بحث</label>
+                    <div class="search-input-wrapper">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="searchInput" value="{{ search_query }}" placeholder="ابحث عن صفقة أو منتج..." data-placeholder-ar="ابحث عن صفقة أو منتج..." data-placeholder-en="Search for a deal or product...">
+                        {% if search_query %}
+                        <button class="clear-search" onclick="clearSearch()">×</button>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Sort -->
+                <div class="filter-group">
+                    <label data-ar="ترتيب" data-en="Sort">ترتيب</label>
+                    <select id="sortSelect" class="filter-select">
+                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %} data-ar="الأحدث" data-en="Newest">الأحدث</option>
+                        <option value="ending_soon" {% if current_sort == 'ending_soon' %}selected{% endif %} data-ar="ينتهي قريباً" data-en="Ending Soon">ينتهي قريباً</option>
+                        <option value="highest_discount" {% if current_sort == 'highest_discount' %}selected{% endif %} data-ar="أعلى خصم" data-en="Highest Discount">أعلى خصم</option>
+                        <option value="most_joined" {% if current_sort == 'most_joined' %}selected{% endif %} data-ar="الأكثر انضماماً" data-en="Most Joined">الأكثر انضماماً</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Category Pills -->
+            <div class="category-pills">
+                <a href="{{ url_for('categories') }}" class="category-pill {% if not current_category %}active{% endif %}">
+                    <span data-ar="الكل" data-en="All">الكل</span>
+                </a>
+                {% for cat in all_categories %}
+                <a href="{{ url_for('categories', category=cat) }}" class="category-pill {% if current_category == cat %}active{% endif %}">
+                    {% if cat == 'إلكترونيات' %}📱{% elif cat == 'أجهزة منزلية' %}🏠{% elif cat == 'أثاث' %}🛋️{% elif cat == 'رياضة' %}⚽{% elif cat == 'أزياء' %}👔{% else %}📦{% endif %}
+                    <span>{{ cat }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Results Section -->
+<section class="results-section">
+    <div class="container">
+        {% if current_category or search_query %}
+        <div class="results-info animate-on-scroll">
+            <p>
+                <span data-ar="عرض" data-en="Showing">عرض</span>
+                <strong>{{ deals|length }}</strong>
+                <span data-ar="نتيجة" data-en="results">نتيجة</span>
+                {% if current_category %}
+                <span data-ar="في" data-en="in">في</span>
+                <strong>{{ current_category }}</strong>
+                {% endif %}
+                {% if search_query %}
+                <span data-ar="لـ" data-en="for">لـ</span>
+                <strong>"{{ search_query }}"</strong>
+                {% endif %}
+            </p>
+            {% if current_category or search_query %}
+            <a href="{{ url_for('categories') }}" class="clear-filters">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+                <span data-ar="مسح الفلاتر" data-en="Clear Filters">مسح الفلاتر</span>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% if deals|length > 0 %}
+        <div class="deals-grid large-grid" id="dealsGrid">
+            {% for deal in deals %}
+            <article class="deal-card animate-on-scroll" style="animation-delay: {{ (loop.index0 % 6) * 0.05 }}s" data-deal-id="{{ deal.id }}" data-category="{{ deal.category }}">
+                <div class="deal-image">
+                    <img class="deal-img" src="{{ url_for('static', filename='images/' ~ deal.image) }}" alt="{{ deal.name }}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="deal-image-placeholder" style="display:none;">
+                        <span>{{ deal.name[:2] }}</span>
+                    </div>
+                    {% if deal.is_hot %}
+                    <span class="deal-badge hot-badge">🔥</span>
+                    {% endif %}
+                    <span class="deal-discount">-{{ deal.discount|int }}%</span>
+                </div>
+                <div class="deal-content">
+                    <span class="deal-category">{{ deal.category }}</span>
+                    <h3 class="deal-title">{{ deal.name }}</h3>
+                    <p class="deal-desc">{{ deal.description[:80] }}{% if deal.description|length > 80 %}...{% endif %}</p>
+                    <div class="deal-prices">
+                        <span class="deal-price-original">{{ deal.original_price }} د.ل</span>
+                        <span class="deal-price-current">{{ deal.deal_price }} د.ل</span>
+                    </div>
+                    <div class="deal-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (deal.current / deal.target * 100)|int }}%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>{{ deal.current }}/{{ deal.target }} <span data-ar="مشترك" data-en="joined">مشترك</span></span>
+                            <span class="progress-percent">{{ (deal.current / deal.target * 100)|int }}%</span>
+                        </div>
+                    </div>
+                    <div class="deal-countdown compact" data-deadline="{{ deal.deadline }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span class="countdown-timer"></span>
+                    </div>
+                    <a href="{{ url_for('deal_detail', deal_id=deal.id) }}" class="btn btn-primary deal-cta">
+                        <span data-ar="انضم للصفقة" data-en="Join Deal">انضم للصفقة</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state animate-on-scroll">
+            <div class="empty-content">
+                <div class="empty-icon">🔍</div>
+                <h2 data-ar="لا توجد نتائج" data-en="No Results">لا توجد نتائج</h2>
+                <p data-ar="جرّب تغيير معايير البحث أو تصفح فئة أخرى" data-en="Try changing search criteria or browse another category">جرّب تغيير معايير البحث أو تصفح فئة أخرى</p>
+                <a href="{{ url_for('categories') }}" class="btn btn-primary">
+                    <span data-ar="عرض جميع الصفقات" data-en="View All Deals">عرض جميع الصفقات</span>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Category page specific JS
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    
+    let searchTimeout;
+    
+    // Debounced search
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                updateFilters();
+            }, 500);
+        });
+    }
+    
+    // Sort change
+    if (sortSelect) {
+        sortSelect.addEventListener('change', updateFilters);
+    }
+    
+    function updateFilters() {
+        const params = new URLSearchParams(window.location.search);
+        
+        if (searchInput && searchInput.value) {
+            params.set('search', searchInput.value);
+        } else {
+            params.delete('search');
+        }
+        
+        if (sortSelect) {
+            params.set('sort', sortSelect.value);
+        }
+        
+        window.location.href = '{{ url_for("categories") }}?' + params.toString();
+    }
+});
+
+function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    const params = new URLSearchParams(window.location.search);
+    params.delete('search');
+    window.location.href = '{{ url_for("categories") }}?' + params.toString();
+}
+</script>
+{% endblock %}

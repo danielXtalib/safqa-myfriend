@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}مركز الدعم - صفقة{% endblock %}
+
+{% block content %}
+<section class="page-header support-header">
+    <div class="container">
+        <div class="page-header-content animate-on-scroll">
+            <h1 class="page-title" data-ar="مركز الدعم" data-en="Support Center">مركز الدعم</h1>
+            <p class="page-subtitle" data-ar="كيف يمكننا مساعدتك اليوم؟" data-en="How can we help you today?">كيف يمكننا مساعدتك اليوم؟</p>
+        </div>
+    </div>
+</section>
+
+<!-- Search FAQ -->
+<section class="faq-search-section">
+    <div class="container">
+        <div class="faq-search-box animate-on-scroll">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="faqSearch" placeholder="ابحث في الأسئلة الشائعة..." data-placeholder-ar="ابحث في الأسئلة الشائعة..." data-placeholder-en="Search FAQ...">
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Categories -->
+<section class="faq-section" id="faq">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title" data-ar="الأسئلة الشائعة" data-en="Frequently Asked Questions">الأسئلة الشائعة</h2>
+        </div>
+        
+        <!-- Category Tabs -->
+        <div class="faq-tabs animate-on-scroll">
+            <button class="faq-tab active" data-category="all" data-ar="الكل" data-en="All">الكل</button>
+            <button class="faq-tab" data-category="payments" data-ar="💳 الدفع" data-en="💳 Payments">💳 الدفع</button>
+            <button class="faq-tab" data-category="joining" data-ar="✋ الانضمام" data-en="✋ Joining">✋ الانضمام</button>
+            <button class="faq-tab" data-category="refunds" data-ar="💰 الاسترجاع" data-en="💰 Refunds">💰 الاسترجاع</button>
+            <button class="faq-tab" data-category="delivery" data-ar="🚚 التوصيل" data-en="🚚 Delivery">🚚 التوصيل</button>
+            <button class="faq-tab" data-category="account" data-ar="👤 الحساب" data-en="👤 Account">👤 الحساب</button>
+            <button class="faq-tab" data-category="security" data-ar="🔒 الأمان" data-en="🔒 Security">🔒 الأمان</button>
+            <button class="faq-tab" data-category="contact" data-ar="📞 التواصل" data-en="📞 Contact">📞 التواصل</button>
+        </div>
+        
+        <!-- FAQ Accordion -->
+        <div class="faq-accordion" id="faqAccordion">
+            {% for category, faqs in faq_categories.items() %}
+            {% for faq in faqs %}
+            <div class="faq-item animate-on-scroll" data-category="{{ category }}" style="animation-delay: {{ loop.index0 * 0.05 }}s">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span data-ar="{{ faq.q_ar }}" data-en="{{ faq.q_en }}">{{ faq.q_ar }}</span>
+                    <svg class="faq-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+                <div class="faq-answer">
+                    <p data-ar="{{ faq.a_ar }}" data-en="{{ faq.a_en }}">{{ faq.a_ar }}</p>
+                </div>
+            </div>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="contact-section" id="contact">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <h2 class="section-title" data-ar="تواصل معنا" data-en="Contact Us">تواصل معنا</h2>
+            <p class="section-subtitle" data-ar="لم تجد إجابة لسؤالك؟ تواصل معنا مباشرة" data-en="Didn't find your answer? Contact us directly">لم تجد إجابة لسؤالك؟ تواصل معنا مباشرة</p>
+        </div>
+        
+        <div class="contact-grid">
+            <!-- Contact Methods -->
+            <div class="contact-methods animate-on-scroll">
+                <div class="contact-card">
+                    <div class="contact-icon">💬</div>
+                    <h3 data-ar="الدردشة المباشرة" data-en="Live Chat">الدردشة المباشرة</h3>
+                    <p data-ar="متاح 24/7 للرد على استفساراتك" data-en="Available 24/7 to answer your questions">متاح 24/7 للرد على استفساراتك</p>
+                    <button class="btn btn-primary" onclick="openLiveChat()">
+                        <span data-ar="ابدأ المحادثة" data-en="Start Chat">ابدأ المحادثة</span>
+                    </button>
+                </div>
+                
+                <div class="contact-card">
+                    <div class="contact-icon">📧</div>
+                    <h3 data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</h3>
+                    <p>support@safqa.ly</p>
+                    <p class="contact-note" data-ar="نرد خلال 24 ساعة" data-en="We respond within 24 hours">نرد خلال 24 ساعة</p>
+                </div>
+                
+                <div class="contact-card">
+                    <div class="contact-icon">📞</div>
+                    <h3 data-ar="الهاتف" data-en="Phone">الهاتف</h3>
+                    <p dir="ltr">0919981147</p>
+                    <p class="contact-note" data-ar="السبت - الخميس: 9ص - 9م" data-en="Sat - Thu: 9AM - 9PM">السبت - الخميس: 9ص - 9م</p>
+                </div>
+            </div>
+            
+            <!-- Ticket Form -->
+            <div class="ticket-form-container animate-on-scroll">
+                <h3 data-ar="أرسل طلب دعم" data-en="Submit a Support Ticket">أرسل طلب دعم</h3>
+                <form class="ticket-form" id="ticketForm">
+                    <div class="form-group">
+                        <label for="ticketSubject" data-ar="الموضوع" data-en="Subject">الموضوع</label>
+                        <input type="text" id="ticketSubject" required placeholder="موضوع الطلب..." data-placeholder-ar="موضوع الطلب..." data-placeholder-en="Ticket subject...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ticketCategory" data-ar="الفئة" data-en="Category">الفئة</label>
+                        <select id="ticketCategory" required>
+                            <option value="" data-ar="اختر الفئة" data-en="Select Category">اختر الفئة</option>
+                            <option value="payments" data-ar="الدفع" data-en="Payments">الدفع</option>
+                            <option value="delivery" data-ar="التوصيل" data-en="Delivery">التوصيل</option>
+                            <option value="refunds" data-ar="الاسترجاع" data-en="Refunds">الاسترجاع</option>
+                            <option value="account" data-ar="الحساب" data-en="Account">الحساب</option>
+                            <option value="other" data-ar="أخرى" data-en="Other">أخرى</option>
+                        </select>
+                    </div>
+                    
+                    {% if not current_user %}
+                    <div class="form-group">
+                        <label for="ticketEmail" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label>
+                        <input type="email" id="ticketEmail" required placeholder="email@example.com">
+                    </div>
+                    {% endif %}
+                    
+                    <div class="form-group">
+                        <label for="ticketMessage" data-ar="الرسالة" data-en="Message">الرسالة</label>
+                        <textarea id="ticketMessage" rows="5" required placeholder="اكتب رسالتك هنا..." data-placeholder-ar="اكتب رسالتك هنا..." data-placeholder-en="Write your message here..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg btn-full">
+                        <span data-ar="إرسال الطلب" data-en="Submit Ticket">إرسال الطلب</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Chat Stub -->
+<div class="live-chat-widget" id="liveChatWidget">
+    <div class="chat-header">
+        <div class="chat-avatar">💬</div>
+        <div class="chat-info">
+            <span class="chat-title" data-ar="دعم صفقة" data-en="SAFQA Support">دعم صفقة</span>
+            <span class="chat-status" data-ar="متصل الآن" data-en="Online now">متصل الآن</span>
+        </div>
+        <button class="chat-close" onclick="closeLiveChat()">×</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="chat-message bot">
+            <p data-ar="مرحباً! كيف يمكنني مساعدتك اليوم؟ 👋" data-en="Hello! How can I help you today? 👋">مرحباً! كيف يمكنني مساعدتك اليوم؟ 👋</p>
+        </div>
+    </div>
+    <form class="chat-input-form" onsubmit="sendChatMessage(event)">
+        <input type="text" id="chatInput" placeholder="اكتب رسالتك..." data-placeholder-ar="اكتب رسالتك..." data-placeholder-en="Type your message...">
+        <button type="submit">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+        </button>
+    </form>
+</div>
+
+<button class="live-chat-trigger" id="liveChatTrigger" onclick="openLiveChat()">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+</button>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// FAQ functionality
+function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const wasOpen = item.classList.contains('open');
+    
+    // Close all
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    
+    // Open clicked if was closed
+    if (!wasOpen) {
+        item.classList.add('open');
+    }
+}
+
+// FAQ tabs
+document.querySelectorAll('.faq-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        const category = this.dataset.category;
+        
+        // Update tabs
+        document.querySelectorAll('.faq-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Filter items
+        document.querySelectorAll('.faq-item').forEach(item => {
+            if (category === 'all' || item.dataset.category === category) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+});
+
+// FAQ search
+document.getElementById('faqSearch').addEventListener('input', function(e) {
+    const query = e.target.value.toLowerCase();
+    
+    document.querySelectorAll('.faq-item').forEach(item => {
+        const question = item.querySelector('.faq-question span').textContent.toLowerCase();
+        const answer = item.querySelector('.faq-answer p').textContent.toLowerCase();
+        
+        if (question.includes(query) || answer.includes(query)) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+});
+
+// Ticket form
+document.getElementById('ticketForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const data = {
+        subject: document.getElementById('ticketSubject').value,
+        category: document.getElementById('ticketCategory').value,
+        message: document.getElementById('ticketMessage').value,
+        email: document.getElementById('ticketEmail')?.value || ''
+    };
+    
+    try {
+        const response = await fetch('/api/submit-ticket', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast(result.message, 'success');
+            this.reset();
+        } else {
+            showToast(result.message, 'error');
+        }
+    } catch (error) {
+        showToast('حدث خطأ، حاول مرة أخرى', 'error');
+    }
+});
+
+// Live chat
+function openLiveChat() {
+    document.getElementById('liveChatWidget').classList.add('open');
+    document.getElementById('liveChatTrigger').style.display = 'none';
+}
+
+function closeLiveChat() {
+    document.getElementById('liveChatWidget').classList.remove('open');
+    document.getElementById('liveChatTrigger').style.display = 'flex';
+}
+
+function sendChatMessage(e) {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    const messages = document.getElementById('chatMessages');
+    
+    // Add user message
+    messages.innerHTML += `<div class="chat-message user"><p>${message}</p></div>`;
+    input.value = '';
+    
+    // Scroll to bottom
+    messages.scrollTop = messages.scrollHeight;
+    
+    // Simulate bot response
+    setTimeout(() => {
+        const lang = document.documentElement.dataset.lang || 'ar';
+        const responses = {
+            ar: [
+                'شكراً لتواصلك معنا! سنرد عليك في أقرب وقت. 😊',
+                'أحد ممثلي خدمة العملاء سيتواصل معك قريباً.',
+                'تم استلام رسالتك! نحن هنا لمساعدتك. 💪'
+            ],
+            en: [
+                'Thanks for reaching out! We\'ll get back to you soon. 😊',
+                'A customer service representative will contact you shortly.',
+                'Message received! We\'re here to help. 💪'
+            ]
+        };
+        const response = responses[lang][Math.floor(Math.random() * responses[lang].length)];
+        messages.innerHTML += `<div class="chat-message bot"><p>${response}</p></div>`;
+        messages.scrollTop = messages.scrollHeight;
+    }, 1000);
+}
+</script>
+{% endblock %}
